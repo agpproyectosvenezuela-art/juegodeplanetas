@@ -1,0 +1,3807 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FF6B6B">
+  <meta name="format-detection" content="telephone=no">
+  <title>El Banco Mágico — ¡Tu dinero puede crecer! 🌱💰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fondo: #FFF6E0;
+      --fondo-2: #FFE9B8;
+      --primario: #FF6B6B;
+      --secundario: #4ECDC4;
+      --acento: #FFD93D;
+      --apoyo: #95E1D3;
+      --texto: #2D3142;
+      --suave: #FFFFFF;
+      --moneda: #FFC93C;
+      --moneda-borde: #C8881C;
+      --moneda-bonus: #F26B4F;
+      --alcancia: #FF8FB5;
+      --alcancia-2: #E96A92;
+      --tienda: #C084FC;
+      --tienda-2: #9333EA;
+      --sombra: 0 4px 0 rgba(0,0,0,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: 'Quicksand', system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--fondo) 0%, var(--fondo-2) 100%);
+      color: var(--texto);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+      /* Altura visual real (corrige iOS Safari y barras de Android) */
+      height: 100vh;
+      height: 100dvh;
+      height: -webkit-fill-available;
+      /* Respetar notches / barras del sistema */
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .hud {
+      display: flex; gap: 10px; padding: 12px 18px;
+      background: var(--suave); box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+      z-index: 10; align-items: center; flex-wrap: wrap;
+    }
+    .hud-titulo {
+      font-size: 22px; font-weight: 700; flex: 1;
+      color: var(--primario); letter-spacing: -0.3px;
+    }
+    .hud-titulo span { color: var(--secundario); }
+    .hud-item {
+      background: var(--fondo); padding: 8px 14px; border-radius: 999px;
+      font-weight: 700; font-size: 16px;
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 2px solid var(--texto); box-shadow: var(--sombra);
+    }
+    .hud-item.boton {
+      cursor: pointer; transition: transform 0.15s;
+      font-family: inherit; background: var(--acento);
+    }
+    .hud-item.boton:hover { transform: translateY(-2px); }
+    .hud-item.boton:active { transform: translateY(0); box-shadow: 0 1px 0 rgba(0,0,0,0.10); }
+
+    .mision {
+      padding: 12px 20px;
+      background: linear-gradient(90deg, var(--primario), var(--alcancia));
+      color: white; font-size: 17px; font-weight: 700; text-align: center;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.08);
+    }
+    .mision .emoji { margin-right: 6px; }
+
+    .escenario {
+      flex: 1; position: relative; overflow: hidden;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    }
+
+    .lado-monedas {
+      position: relative; padding: 20px;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-start;
+      border-right: 3px dashed rgba(45,49,66,0.15);
+    }
+    .lado-titulo {
+      font-size: 18px; font-weight: 700; color: var(--texto);
+      margin-bottom: 12px; background: var(--suave);
+      padding: 6px 14px; border-radius: 999px;
+      border: 2px solid var(--texto); box-shadow: var(--sombra);
+    }
+    .zona-monedas { flex: 1; width: 100%; position: relative; }
+
+    .lado-destinos {
+      position: relative; padding: 20px;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center;
+    }
+
+    .destinos {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px; position: relative;
+    }
+    .destinos.con-tienda { flex-direction: row; flex-wrap: wrap; }
+    .destinos.multi { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+
+    .destino-card {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px; border-radius: 20px; position: relative;
+      transition: transform 0.2s;
+    }
+    .destino-card.compacto { flex: 1; min-width: 130px; max-width: 220px; }
+
+    .alcancia-wrapper {
+      position: relative; width: 240px; max-width: 90%;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.10));
+    }
+    .alcancia-wrapper.compacta { width: 150px; }
+    .alcancia-wrapper svg { width: 100%; height: auto; display: block; }
+    .alcancia-wrapper.objetivo { animation: pulso-objetivo 1.2s ease-in-out infinite; }
+    @keyframes pulso-objetivo {
+      0%,100% { transform: scale(1); }
+      50%     { transform: scale(1.04); }
+    }
+    .alcancia-wrapper.recibe { animation: rebote 0.5s cubic-bezier(.5,1.6,.5,1); }
+    @keyframes rebote {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.18) rotate(-3deg); }
+      70%  { transform: scale(0.95) rotate(2deg); }
+      100% { transform: scale(1); }
+    }
+
+    .contador-alcancia {
+      background: var(--suave); border: 3px solid var(--texto);
+      border-radius: 20px; padding: 8px 16px; margin-top: 6px;
+      font-size: 18px; font-weight: 700; box-shadow: var(--sombra);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .contador-alcancia.compacto { font-size: 14px; padding: 6px 12px; }
+    .contador-alcancia .num { color: var(--alcancia-2); font-size: 22px; }
+    .contador-alcancia.compacto .num { font-size: 18px; }
+
+    .arbol-wrapper {
+      position: absolute; top: 4px; left: 50%;
+      transform: translateX(-50%);
+      width: 220px; max-width: 80%;
+      pointer-events: none; opacity: 0.85;
+    }
+    .arbol-wrapper svg { width: 100%; height: auto; }
+
+    .tienda-wrapper {
+      position: relative; width: 180px;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.10));
+    }
+    .tienda-wrapper svg { width: 100%; height: auto; display: block; }
+    .tienda-wrapper.lleno { animation: tambalear 0.4s; }
+    @keyframes tambalear {
+      0%,100% { transform: rotate(0); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+    .tienda-label {
+      background: var(--suave); border: 3px solid var(--tienda-2);
+      color: var(--tienda-2);
+      border-radius: 18px; padding: 6px 12px; margin-top: 4px;
+      font-size: 14px; font-weight: 700; box-shadow: var(--sombra);
+    }
+
+    .moneda {
+      position: absolute; width: 60px; height: 60px;
+      cursor: grab; transition: filter 0.15s;
+      z-index: 5; touch-action: none;
+    }
+    .moneda:active { cursor: grabbing; }
+    .moneda.arrastrando {
+      z-index: 50;
+      filter: brightness(1.15) drop-shadow(0 8px 12px rgba(0,0,0,0.25));
+    }
+    .moneda.brillo { animation: brillito 1.6s ease-in-out infinite; }
+    @keyframes brillito {
+      0%,100% { filter: drop-shadow(0 2px 0 rgba(0,0,0,0.15)); }
+      50%     { filter: drop-shadow(0 2px 6px rgba(255,201,60,0.7)) brightness(1.08); }
+    }
+    .moneda.volando { transition: all 0.6s cubic-bezier(.5,1.4,.5,1); pointer-events: none; }
+    .moneda.desaparece { animation: desaparecer 0.4s ease-out forwards; pointer-events: none; }
+    @keyframes desaparecer {
+      from { transform: scale(1); opacity: 1; }
+      to   { transform: scale(0.2) translateY(20px); opacity: 0; }
+    }
+
+    .moneda-bonus {
+      position: absolute; width: 78px; height: 78px;
+      pointer-events: none; z-index: 60;
+      animation: bonus-aparece 1.6s cubic-bezier(.5,1.4,.5,1) forwards;
+    }
+    @keyframes bonus-aparece {
+      0%   { transform: scale(0) rotate(0deg);   opacity: 0; }
+      30%  { transform: scale(1.3) rotate(180deg); opacity: 1; }
+      60%  { transform: scale(1) rotate(340deg) translateY(-30px); opacity: 1; }
+      100% { transform: scale(1) rotate(360deg) translateY(0);   opacity: 1; }
+    }
+
+    /* ===== BILLETES (rectangulares, distintos de monedas) ===== */
+    .billete {
+      position: absolute; cursor: grab; transition: filter 0.15s;
+      z-index: 5; touch-action: none;
+    }
+    .billete.b10 { width: 78px; height: 46px; }
+    .billete.b20 { width: 82px; height: 48px; }
+    .billete.b50 { width: 86px; height: 50px; }
+    .billete:active { cursor: grabbing; }
+    .billete.arrastrando {
+      z-index: 50;
+      filter: brightness(1.15) drop-shadow(0 8px 12px rgba(0,0,0,0.25));
+    }
+    .billete.brillo { animation: brillito-bill 1.6s ease-in-out infinite; }
+    @keyframes brillito-bill {
+      0%,100% { filter: drop-shadow(0 2px 0 rgba(0,0,0,0.15)); }
+      50%     { filter: drop-shadow(0 2px 8px rgba(255,255,255,0.7)) brightness(1.06); }
+    }
+    .billete.volando { transition: all 0.6s cubic-bezier(.5,1.4,.5,1); pointer-events: none; }
+    .billete.desaparece { animation: desaparecer 0.4s ease-out forwards; pointer-events: none; }
+
+    /* ===== PANEL DE TRABAJITOS ===== */
+    .lado-titulo-secundario { margin-top: 14px; }
+    .panel-trabajitos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-height: 42%;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .trabajito-card {
+      background: var(--suave);
+      border: 3px solid var(--texto);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: var(--sombra);
+      position: relative;
+      min-height: 88px;
+      text-align: center;
+      font-family: inherit;
+      color: var(--texto);
+    }
+    .trabajito-card:hover { transform: translateY(-2px); background: var(--fondo); }
+    .trabajito-card:active { transform: translateY(0); }
+    .trabajito-card.trabajando {
+      cursor: wait; background: var(--fondo);
+      animation: trabajando 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes trabajando {
+      from { transform: scale(1); }
+      to   { transform: scale(1.03); }
+    }
+    .trabajito-card.terminado {
+      opacity: 0.55; cursor: not-allowed; background: var(--fondo);
+    }
+    .trabajito-card.terminado::after {
+      content: '⏳';
+      position: absolute; top: 4px; right: 6px;
+      background: var(--suave); color: var(--texto);
+      width: 24px; height: 24px; border-radius: 50%;
+      font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--texto);
+    }
+    .trabajito-card.terminado .trabajito-barra { display: block; }
+    .trabajito-icono { font-size: 32px; line-height: 1; }
+    .trabajito-nombre { font-size: 11.5px; font-weight: 700; line-height: 1.15; }
+    .trabajito-pago {
+      background: var(--acento); color: var(--texto);
+      border: 2px solid var(--texto); border-radius: 999px;
+      padding: 1px 8px; font-size: 12px; font-weight: 800;
+    }
+    .trabajito-barra {
+      position: absolute; bottom: 4px; left: 6px; right: 6px;
+      height: 5px; background: var(--fondo);
+      border: 1px solid var(--texto); border-radius: 999px;
+      overflow: hidden; display: none;
+    }
+    .trabajito-card.trabajando .trabajito-barra { display: block; }
+    .trabajito-barra-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--secundario), var(--primario));
+      transition: width 0.1s linear;
+    }
+
+    /* ===== META BANNER ===== */
+    .meta-banner {
+      background: var(--suave); border: 3px solid var(--texto);
+      border-radius: 18px; padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; max-width: 380px;
+      box-shadow: var(--sombra); margin-bottom: 8px;
+    }
+    .meta-icono { font-size: 38px; line-height: 1; }
+    .meta-texto { flex: 1; text-align: left; }
+    .meta-titulo { font-size: 12px; color: #888; font-weight: 700; }
+    .meta-detalle { font-size: 14px; font-weight: 700; color: var(--texto); }
+    .meta-progreso {
+      background: var(--acento); border: 2px solid var(--texto);
+      border-radius: 999px; padding: 4px 10px;
+      font-size: 13px; font-weight: 800;
+      color: var(--texto); white-space: nowrap;
+    }
+    .meta-banner.completada {
+      background: linear-gradient(90deg, #B6F0C2, #C8E6FF);
+      animation: meta-pop 0.6s cubic-bezier(.5,1.6,.5,1);
+    }
+    @keyframes meta-pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .burbuja {
+      position: absolute; background: var(--suave);
+      border: 3px solid var(--secundario); border-radius: 18px;
+      padding: 10px 16px; font-weight: 700; font-size: 15px;
+      color: var(--texto); box-shadow: var(--sombra);
+      pointer-events: none; z-index: 70;
+      animation: burbuja 2.2s ease-out forwards;
+      white-space: nowrap;
+    }
+    .burbuja.bonus { border-color: var(--primario); background: #FFF0E8; }
+    .burbuja.perdida { border-color: var(--tienda-2); background: #F3E8FF; }
+    @keyframes burbuja {
+      0%   { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+      20%  { opacity: 1; transform: translate(-50%, -10px) scale(1.05); }
+      80%  { opacity: 1; transform: translate(-50%, -40px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -70px) scale(0.95); }
+    }
+
+    .confeti {
+      position: absolute; width: 10px; height: 14px;
+      pointer-events: none; z-index: 65;
+      animation: confeti-cae 2s ease-out forwards;
+    }
+    @keyframes confeti-cae {
+      0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(220px) rotate(540deg); }
+    }
+
+    .panel-info {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+      pointer-events: none;
+    }
+    .barra-progreso {
+      width: 100%; max-width: 360px;
+      margin: 0 auto;
+      background: var(--suave); border: 3px solid var(--texto);
+      border-radius: 999px; height: 32px; overflow: hidden;
+      box-shadow: var(--sombra); display: flex; align-items: center;
+      position: relative;
+    }
+    .barra-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--moneda) 0%, var(--moneda-bonus) 100%);
+      width: 0%;
+      transition: width 0.5s cubic-bezier(.5,1.4,.5,1);
+      border-radius: 999px 0 0 999px;
+    }
+    .barra-texto {
+      position: absolute; width: 100%; text-align: center;
+      font-weight: 700; font-size: 14px;
+      color: var(--texto); pointer-events: none;
+    }
+
+    .modal-fondo {
+      position: fixed; inset: 0;
+      background: rgba(45,49,66,0.55);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200; padding: 20px;
+    }
+    .modal-fondo.visible { display: flex; }
+    .modal {
+      background: var(--suave); border-radius: 28px;
+      padding: 30px; max-width: 540px; width: 100%;
+      text-align: center; box-shadow: 0 12px 0 rgba(0,0,0,0.15);
+      border: 4px solid var(--texto);
+      animation: aparecer 0.5s cubic-bezier(.5,1.6,.5,1);
+      max-height: 90vh; overflow-y: auto;
+    }
+    @keyframes aparecer {
+      from { opacity: 0; transform: scale(0.6) rotate(-3deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .modal h2 { font-size: 26px; margin-bottom: 14px; color: var(--primario); }
+    .modal p { font-size: 16px; line-height: 1.5; margin-bottom: 10px; }
+    .modal .destacado {
+      background: var(--acento); padding: 12px 16px;
+      border-radius: 16px; border: 3px solid var(--texto);
+      font-weight: 700; margin: 14px 0;
+    }
+    .modal .btn-principal {
+      background: var(--secundario); color: white;
+      border: 3px solid var(--texto);
+      padding: 14px 28px; border-radius: 999px;
+      font-size: 18px; font-weight: 700; cursor: pointer;
+      font-family: inherit; margin-top: 12px;
+      box-shadow: var(--sombra); transition: transform 0.15s;
+    }
+    .modal .btn-principal:hover { transform: translateY(-2px); }
+    .modal .btn-principal:active { transform: translateY(0); }
+
+    .estrellas {
+      display: flex; justify-content: center; gap: 14px;
+      margin: 20px 0; min-height: 80px;
+    }
+    .estrella {
+      font-size: 64px; opacity: 0; transform: scale(0.3);
+      transition: all 0.5s cubic-bezier(.5,1.6,.5,1);
+    }
+    .estrella.aparecer { opacity: 1; transform: scale(1); }
+    .estrella.vacia { filter: grayscale(1) opacity(0.35); }
+
+    .lista-logros { display: grid; gap: 10px; text-align: left; margin: 16px 0; }
+    .logro {
+      display: flex; gap: 14px; align-items: center;
+      padding: 12px; background: var(--fondo);
+      border-radius: 14px; border: 2px solid var(--texto);
+      transition: opacity 0.3s;
+    }
+    .logro.bloqueado { opacity: 0.4; filter: grayscale(0.8); }
+    .logro-icono { font-size: 32px; flex-shrink: 0; }
+    .logro-info h3 { font-size: 15px; margin-bottom: 2px; }
+    .logro-info p { font-size: 13px; color: #666; margin: 0; }
+
+    .toast-logro {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translate(-50%, 200%);
+      background: var(--suave); padding: 14px 22px;
+      border-radius: 20px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+      border: 3px solid var(--acento);
+      display: flex; gap: 14px; align-items: center;
+      transition: transform 0.5s cubic-bezier(.5,1.6,.5,1);
+      z-index: 300;
+    }
+    .toast-logro.visible { transform: translate(-50%, 0); }
+    .toast-icono { font-size: 36px; }
+    .toast-titulo { font-size: 13px; color: #888; font-weight: 700; }
+    .toast-nombre { font-size: 16px; font-weight: 700; }
+
+    .fruta-pop { animation: fruta-pop 0.6s cubic-bezier(.5,1.6,.5,1); transform-origin: center; }
+    @keyframes fruta-pop {
+      0%   { transform: scale(0); }
+      60%  { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .cartel-bonus {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: var(--primario); color: white;
+      padding: 14px 28px; border-radius: 24px;
+      font-size: 24px; font-weight: 700;
+      border: 4px solid var(--texto);
+      box-shadow: 0 8px 0 rgba(0,0,0,0.20);
+      pointer-events: none; z-index: 100;
+      animation: cartel-bonus 1.8s cubic-bezier(.5,1.6,.5,1) forwards;
+      white-space: nowrap;
+    }
+    @keyframes cartel-bonus {
+      0%   { transform: translate(-50%, -50%) scale(0) rotate(-10deg); opacity: 0; }
+      20%  { transform: translate(-50%, -50%) scale(1.2) rotate(3deg); opacity: 1; }
+      80%  { transform: translate(-50%, -50%) scale(1) rotate(0deg);   opacity: 1; }
+      100% { transform: translate(-50%, -120%) scale(0.8); opacity: 0; }
+    }
+
+    .alcancia-etiqueta {
+      position: absolute; top: -8px; right: -8px;
+      background: var(--acento); color: var(--texto);
+      border: 2px solid var(--texto); border-radius: 999px;
+      padding: 2px 8px; font-size: 13px; font-weight: 700;
+      box-shadow: var(--sombra);
+    }
+
+    /* ===== Selección de avatar y nombre ===== */
+    .modal.modal-avatar { max-width: 580px; padding: 26px; }
+    .modal-avatar h2 { margin-bottom: 6px; }
+    .modal-avatar .subtitulo {
+      font-size: 15px; color: #666; margin-bottom: 18px;
+    }
+    .seccion-paso {
+      text-align: left; margin-bottom: 18px;
+    }
+    .seccion-paso h3 {
+      font-size: 17px; color: var(--texto); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .seccion-paso .pasonum {
+      background: var(--primario); color: white;
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .grid-avatares {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .avatar-opcion {
+      aspect-ratio: 1; background: var(--fondo);
+      border: 3px solid var(--texto);
+      border-radius: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 42px; transition: all 0.2s;
+      box-shadow: var(--sombra);
+      position: relative;
+    }
+    .avatar-opcion:hover { transform: translateY(-2px); }
+    .avatar-opcion:active { transform: translateY(0); }
+    .avatar-opcion.elegido {
+      background: var(--acento);
+      box-shadow: 0 0 0 4px var(--primario), var(--sombra);
+      transform: scale(1.05);
+    }
+    .avatar-opcion.elegido::after {
+      content: '✓';
+      position: absolute; top: -8px; right: -8px;
+      background: var(--secundario); color: white;
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid var(--texto);
+      font-size: 14px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .input-nombre {
+      width: 100%; padding: 12px 16px;
+      border: 3px solid var(--texto); border-radius: 14px;
+      font-family: inherit; font-size: 18px; font-weight: 700;
+      background: var(--suave); color: var(--texto);
+      text-align: center; outline: none;
+      box-shadow: var(--sombra);
+      transition: border-color 0.2s;
+    }
+    .input-nombre:focus { border-color: var(--primario); }
+    .sugerencias-nombre {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      justify-content: center; margin-top: 10px;
+    }
+    .sugerencia-chip {
+      background: var(--suave); border: 2px solid var(--texto);
+      padding: 6px 12px; border-radius: 999px;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.10);
+      color: var(--texto);
+    }
+    .sugerencia-chip:hover { background: var(--acento); }
+    .sugerencia-chip:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,0.10); }
+
+    .btn-principal:disabled {
+      background: #BBB; cursor: not-allowed; transform: none;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.10);
+    }
+
+    /* Chip de jugador en el HUD */
+    .hud-jugador {
+      background: var(--secundario); color: white;
+      border-color: var(--texto);
+      gap: 6px;
+    }
+    .hud-jugador .avatar-mini {
+      font-size: 20px; line-height: 1;
+    }
+
+    /* ===== Modal de CONCEPTO (antes del nivel) ===== */
+    .modal.modal-concepto h2 { color: var(--secundario); }
+    .concepto-icono {
+      font-size: 64px; margin: 10px 0 16px 0;
+      animation: pulso-icono 1.4s ease-in-out infinite;
+    }
+    @keyframes pulso-icono {
+      0%,100% { transform: scale(1); }
+      50%     { transform: scale(1.08); }
+    }
+    .concepto-titulo {
+      font-size: 22px; font-weight: 700; color: var(--primario);
+      margin-bottom: 10px;
+    }
+    .concepto-ejemplo {
+      background: linear-gradient(135deg, #FFF6E0, #FFE9B8);
+      border: 3px solid var(--acento);
+      border-radius: 16px;
+      padding: 14px 18px; margin: 14px 0;
+      font-size: 15px; line-height: 1.45;
+    }
+    .concepto-ejemplo strong { color: var(--primario); }
+
+    /* ===== Modal de PREGUNTA (después del nivel) ===== */
+    .modal.modal-pregunta h2 {
+      color: var(--acento); font-size: 22px;
+      text-shadow: 1px 1px 0 var(--texto);
+    }
+    .pregunta-icono { font-size: 50px; margin-bottom: 8px; }
+    .pregunta-texto {
+      font-size: 17px; font-weight: 700;
+      color: var(--texto); margin: 12px 0 18px 0;
+      line-height: 1.4;
+    }
+    .opciones-pregunta {
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .opcion-pregunta {
+      background: var(--suave); border: 3px solid var(--texto);
+      border-radius: 14px; padding: 14px 16px;
+      font-family: inherit; font-size: 16px; font-weight: 700;
+      cursor: pointer; text-align: left;
+      transition: all 0.2s;
+      box-shadow: var(--sombra);
+      color: var(--texto);
+      min-height: 52px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .opcion-pregunta:hover { background: var(--fondo); transform: translateY(-2px); }
+    .opcion-pregunta:active { transform: translateY(0); }
+    .opcion-pregunta.correcta {
+      background: #B6F0C2; border-color: #2E8540;
+      animation: vibrar-ok 0.5s;
+    }
+    .opcion-pregunta.incorrecta {
+      background: #FFD4D4; border-color: #C53030;
+      animation: vibrar-no 0.4s;
+    }
+    .opcion-pregunta.deshabilitada { cursor: default; opacity: 0.6; pointer-events: none; }
+    .opcion-pregunta .letra {
+      background: var(--primario); color: white;
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; flex-shrink: 0;
+    }
+    .opcion-pregunta.correcta .letra { background: #2E8540; }
+    .opcion-pregunta.incorrecta .letra { background: #C53030; }
+    @keyframes vibrar-ok {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-4px) scale(1.02); }
+      75% { transform: translateX(4px) scale(1.02); }
+    }
+    @keyframes vibrar-no {
+      0%,100% { transform: translateX(0); }
+      33% { transform: translateX(-6px); }
+      66% { transform: translateX(6px); }
+    }
+    .explicacion-pregunta {
+      background: #FFF6E0;
+      border: 2px dashed var(--texto);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px; line-height: 1.45;
+      margin: 10px 0;
+      text-align: left;
+      display: none;
+    }
+    .explicacion-pregunta.visible { display: block; }
+    .explicacion-pregunta strong { color: var(--primario); }
+
+    /* ===== MODAL MINI-JUEGO ===== */
+    .modal.modal-minijuego {
+      max-width: 560px;
+      padding: 0;
+      overflow: hidden;
+      text-align: left;
+    }
+    .mj-header {
+      padding: 14px 18px;
+      background: linear-gradient(90deg, var(--secundario), var(--apoyo));
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 4px solid var(--texto);
+    }
+    .mj-icono { font-size: 38px; line-height: 1; }
+    .mj-info { flex: 1; }
+    .mj-titulo {
+      font-size: 19px; font-weight: 700; line-height: 1.1;
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+    }
+    .mj-instruccion {
+      font-size: 13px; opacity: 0.95; margin-top: 3px;
+    }
+    .mj-cerrar {
+      background: var(--suave); color: var(--texto);
+      border: 3px solid var(--texto); border-radius: 50%;
+      width: 36px; height: 36px;
+      font-size: 16px; font-weight: 900;
+      cursor: pointer; font-family: inherit;
+      box-shadow: var(--sombra);
+      display: flex; align-items: center; justify-content: center;
+      padding: 0; flex-shrink: 0;
+    }
+    .mj-cerrar:hover { transform: scale(1.05); }
+    .mj-arena {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      background: var(--fondo);
+      overflow: hidden;
+      touch-action: none;
+    }
+    .mj-progreso {
+      padding: 10px 18px;
+      background: var(--suave);
+      border-top: 2px solid var(--borde, #CFD8DC);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .mj-progreso-barra {
+      flex: 1; height: 14px;
+      background: var(--fondo);
+      border: 2px solid var(--texto);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mj-progreso-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--secundario), var(--primario));
+      width: 0%;
+      transition: width 0.3s cubic-bezier(.5,1.4,.5,1);
+      border-radius: 999px 0 0 999px;
+    }
+
+    /* Elementos arrastrables/tocables dentro del mini-juego */
+    .mj-pieza {
+      position: absolute;
+      cursor: grab;
+      transition: filter 0.15s;
+      touch-action: none;
+      z-index: 5;
+      user-select: none;
+    }
+    .mj-pieza:active { cursor: grabbing; }
+    .mj-pieza.arrastrando {
+      z-index: 50;
+      filter: brightness(1.1) drop-shadow(0 6px 10px rgba(0,0,0,0.25));
+    }
+    .mj-pieza.colocada {
+      animation: pieza-encaja 0.4s cubic-bezier(.5,1.6,.5,1);
+      cursor: default; pointer-events: none;
+    }
+    @keyframes pieza-encaja {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    .mj-objetivo {
+      position: absolute;
+      border: 3px dashed var(--texto);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.4);
+      opacity: 0.65;
+    }
+    .mj-objetivo.activo {
+      border-color: var(--primario);
+      background: rgba(255,217,61,0.3);
+    }
+    .mj-tocable {
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.1s;
+      touch-action: manipulation;
+      user-select: none;
+      z-index: 5;
+    }
+    .mj-tocable:hover { transform: scale(1.05); }
+    .mj-tocable:active { transform: scale(0.95); }
+
+    /* Plato sucio - efecto "lavado" */
+    .mj-plato {
+      position: absolute;
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: var(--suave);
+      border: 4px solid var(--texto);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.2s;
+      box-shadow: var(--sombra);
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+    .mj-plato:active { transform: scale(0.94); }
+    .mj-plato .suciedad {
+      position: absolute;
+      width: 70%; height: 70%;
+      background: radial-gradient(circle, #8B6F47 30%, #6B5237 60%, transparent 75%);
+      border-radius: 50%;
+      opacity: 1;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .mj-plato[data-toques="3"] .suciedad { opacity: 0.7; }
+    .mj-plato[data-toques="2"] .suciedad { opacity: 0.45; }
+    .mj-plato[data-toques="1"] .suciedad { opacity: 0.2; }
+    .mj-plato.limpio { background: #B0E0FF; }
+    .mj-plato.limpio .suciedad { opacity: 0; }
+    .mj-plato .num-toques {
+      position: absolute; bottom: 6px; right: 6px;
+      background: var(--primario); color: white;
+      border: 2px solid var(--texto); border-radius: 50%;
+      width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800;
+    }
+
+    /* Botón de respuesta de quiz / memoria */
+    .mj-boton-opcion {
+      background: var(--suave); color: var(--texto);
+      border: 3px solid var(--texto);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: inherit; font-size: 18px; font-weight: 700;
+      cursor: pointer; box-shadow: var(--sombra);
+      transition: all 0.15s;
+      min-height: 60px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mj-boton-opcion:hover { background: var(--fondo); transform: translateY(-2px); }
+    .mj-boton-opcion.correcto {
+      background: #B6F0C2; border-color: #2E8540;
+      animation: vibrar-ok 0.4s;
+    }
+    .mj-boton-opcion.incorrecto {
+      background: #FFD4D4; border-color: #C53030;
+      animation: vibrar-no 0.4s;
+    }
+    .mj-pregunta-quiz {
+      text-align: center;
+      font-size: 28px; font-weight: 800;
+      padding: 14px; color: var(--texto);
+    }
+
+    /* Carro: aplicar máscara de "suciedad" que se borra al esponjar */
+    .mj-carro-svg { display: block; margin: 0 auto; }
+    .mj-suciedad-pieza {
+      position: absolute;
+      width: 24px; height: 24px;
+      background: radial-gradient(circle, rgba(80,60,40,0.85) 30%, rgba(80,60,40,0.35) 70%, transparent);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .mj-esponja {
+      position: absolute;
+      font-size: 40px;
+      cursor: grab; touch-action: none;
+      z-index: 30;
+      user-select: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+
+    /* Banderín para pasear al perro */
+    .mj-bandera {
+      position: absolute;
+      font-size: 32px; pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .mj-bandera.alcanzada { opacity: 0.3; transform: scale(0.7); }
+    .mj-perro {
+      position: absolute;
+      font-size: 38px;
+      pointer-events: none;
+      transition: left 0.35s ease-out, top 0.35s ease-out;
+      z-index: 10;
+    }
+    .mj-personaje {
+      position: absolute;
+      font-size: 38px;
+      cursor: grab; touch-action: none;
+      user-select: none;
+      z-index: 20;
+    }
+
+    /* Regadera y planta */
+    .mj-planta {
+      position: absolute;
+      font-size: 60px;
+      transition: all 0.4s;
+      user-select: none;
+    }
+    .mj-planta.marchita { filter: hue-rotate(40deg) saturate(0.4) brightness(0.85); }
+    .mj-planta.florecida { animation: florecer 0.6s cubic-bezier(.5,1.6,.5,1); }
+    @keyframes florecer {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.3) rotate(-5deg); }
+      70%  { transform: scale(1.1) rotate(3deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .mj-gota {
+      position: absolute;
+      font-size: 16px;
+      pointer-events: none;
+      animation: caer-gota 0.7s linear forwards;
+    }
+    @keyframes caer-gota {
+      0%   { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(80px); }
+    }
+
+    /* Animación de éxito al terminar mini-juego */
+    .mj-arena.exito {
+      animation: arena-exito 0.6s cubic-bezier(.5,1.6,.5,1);
+    }
+    @keyframes arena-exito {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.04); background: #C8FFC8; }
+      100% { transform: scale(1); }
+    }
+
+    /* ===== TARJETA FINAL DE PUNTUACIÓN ===== */
+    .modal.modal-final-tarjeta {
+      max-width: 540px;
+      padding: 0;
+      overflow: hidden;
+      background: var(--suave);
+      text-align: center;
+    }
+    .tarjeta-header {
+      background: linear-gradient(135deg, #FFD93D 0%, #FF8FB5 50%, #6FE0F2 100%);
+      padding: 26px 20px 22px 20px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 4px solid var(--texto);
+    }
+    .tarjeta-confeti {
+      position: absolute;
+      top: 8px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 32px;
+      animation: confeti-float 2.4s ease-in-out infinite;
+    }
+    @keyframes confeti-float {
+      0%,100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+      50%     { transform: translateX(-50%) translateY(-6px) rotate(10deg); }
+    }
+    .tarjeta-avatar {
+      font-size: 72px;
+      line-height: 1;
+      margin: 14px auto 6px auto;
+      background: var(--suave);
+      border: 4px solid var(--texto);
+      border-radius: 50%;
+      width: 100px; height: 100px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+      animation: avatar-pop 0.7s cubic-bezier(.5,1.8,.5,1);
+    }
+    @keyframes avatar-pop {
+      0%   { transform: scale(0) rotate(-20deg); }
+      70%  { transform: scale(1.15) rotate(8deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .tarjeta-nombre {
+      font-size: 26px;
+      color: var(--texto);
+      margin: 8px 0 4px 0;
+      text-shadow: 2px 2px 0 rgba(255,255,255,0.6);
+    }
+    .tarjeta-titulo-juego {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--texto);
+      opacity: 0.85;
+    }
+    .tarjeta-rango {
+      margin: 18px 20px 0 20px;
+      background: linear-gradient(135deg, var(--acento), #FFB347);
+      border: 4px solid var(--texto);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--sombra);
+      animation: rango-aparece 0.6s cubic-bezier(.5,1.6,.5,1) 0.3s both;
+    }
+    @keyframes rango-aparece {
+      from { opacity: 0; transform: scale(0.7); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .rango-icono {
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 0 rgba(0,0,0,0.15));
+    }
+    .rango-info { flex: 1; text-align: left; }
+    .rango-nombre {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--texto);
+      line-height: 1.1;
+      text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+    }
+    .rango-puntos {
+      display: flex; align-items: baseline; gap: 6px;
+      margin-top: 4px;
+    }
+    .rango-puntos-num {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--primario);
+      line-height: 1;
+    }
+    .rango-puntos-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--texto);
+      opacity: 0.75;
+    }
+
+    .tarjeta-seccion {
+      padding: 14px 20px 4px 20px;
+      text-align: left;
+    }
+    .tarjeta-seccion-titulo {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--texto);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .estrellas-niveles {
+      background: var(--fondo);
+      border: 2px solid var(--texto);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .estrella-nivel {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      background: var(--suave);
+      border: 1.5px solid var(--texto);
+    }
+    .estrella-nivel-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--texto);
+      opacity: 0.7;
+    }
+    .estrella-nivel-estrellas {
+      font-size: 11px;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .estrella-nivel-estrellas .vacia { filter: grayscale(1) opacity(0.3); }
+    .estrellas-total {
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primario);
+      margin-top: 8px;
+    }
+
+    .estadisticas-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .estadistica {
+      background: var(--fondo);
+      border: 2px solid var(--texto);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .estadistica-icono {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .estadistica-valor {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primario);
+      line-height: 1.1;
+      margin: 4px 0 2px 0;
+    }
+    .estadistica-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--texto);
+      opacity: 0.7;
+    }
+
+    .tarjeta-mensaje {
+      margin: 14px 20px 4px 20px;
+      padding: 12px 14px;
+      background: var(--apoyo);
+      border: 3px solid var(--texto);
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--texto);
+      box-shadow: var(--sombra);
+    }
+    .tarjeta-acciones {
+      padding: 14px 20px 22px 20px;
+    }
+
+    /* ===== TABLETS Y CELULARES (vertical) ===== */
+    @media (max-width: 760px) {
+      .escenario { grid-template-columns: 1fr; grid-template-rows: minmax(140px, 0.85fr) 1.15fr; }
+      .lado-monedas { border-right: none; border-bottom: 3px dashed rgba(45,49,66,0.15); padding: 12px; }
+      .lado-destinos { padding: 12px 12px 70px 12px; }
+      .lado-titulo { font-size: 15px; padding: 5px 12px; margin-bottom: 8px; }
+      .hud { padding: 10px 12px; gap: 8px; }
+      .hud-titulo { font-size: 17px; flex-basis: 100%; text-align: center; order: -1; }
+      .hud-item { font-size: 14px; padding: 7px 11px; }
+      .mision { font-size: 14px; padding: 10px 14px; line-height: 1.35; }
+      .arbol-wrapper { width: 160px; }
+      .alcancia-wrapper { width: 160px; }
+      .alcancia-wrapper.compacta { width: 95px; }
+      .tienda-wrapper { width: 120px; }
+      .moneda { width: 56px; height: 56px; }
+      .contador-alcancia { font-size: 15px; padding: 6px 12px; }
+      .contador-alcancia .num { font-size: 19px; }
+      .contador-alcancia.compacto { font-size: 12px; padding: 5px 10px; }
+      .contador-alcancia.compacto .num { font-size: 15px; }
+      .tienda-label { font-size: 12px; padding: 5px 10px; }
+      .destino-card { padding: 6px; }
+      .destinos.con-tienda { gap: 8px; }
+      .destinos.multi { gap: 4px; }
+      .barra-progreso { height: 28px; max-width: 280px; }
+      .barra-texto { font-size: 12px; }
+      .panel-info { bottom: 8px; }
+      .modal { padding: 22px; border-radius: 22px; }
+      .modal h2 { font-size: 22px; }
+      .modal p { font-size: 15px; }
+      .modal .destacado { padding: 10px 14px; font-size: 14px; }
+      .modal .btn-principal { padding: 14px 26px; font-size: 17px; min-height: 50px; }
+      .estrella { font-size: 50px; }
+      .cartel-bonus { font-size: 18px; padding: 10px 20px; }
+      .moneda-bonus { width: 64px; height: 64px; }
+      .toast-logro { padding: 12px 16px; max-width: 90vw; }
+      .toast-icono { font-size: 30px; }
+      .toast-nombre { font-size: 15px; }
+      .alcancia-etiqueta { font-size: 11px; padding: 1px 6px; }
+      .grid-avatares { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .avatar-opcion { font-size: 34px; border-radius: 14px; }
+      .input-nombre { font-size: 16px; padding: 11px 14px; }
+      .sugerencia-chip { font-size: 12px; padding: 5px 10px; }
+      .opcion-pregunta { font-size: 14px; padding: 12px 14px; min-height: 48px; }
+      .pregunta-texto { font-size: 15px; }
+      .concepto-icono { font-size: 50px; }
+      .concepto-titulo { font-size: 18px; }
+      .concepto-ejemplo { font-size: 13px; padding: 12px 14px; }
+      .panel-trabajitos { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; max-height: 45%; }
+      .trabajito-card { min-height: 76px; padding: 6px 4px; }
+      .trabajito-icono { font-size: 26px; }
+      .trabajito-nombre { font-size: 10.5px; }
+      .trabajito-pago { font-size: 11px; padding: 1px 6px; }
+      .lado-titulo { font-size: 13px; padding: 4px 10px; margin-bottom: 6px; }
+      .meta-banner { padding: 8px 10px; gap: 8px; }
+      .meta-icono { font-size: 30px; }
+      .meta-detalle { font-size: 12px; }
+      .meta-titulo { font-size: 11px; }
+      .meta-progreso { font-size: 11px; padding: 3px 8px; }
+      .billete.b10 { width: 66px; height: 38px; }
+      .billete.b20 { width: 70px; height: 40px; }
+      .billete.b50 { width: 74px; height: 42px; }
+      .mj-arena { height: 260px; }
+      .mj-titulo { font-size: 16px; }
+      .mj-instruccion { font-size: 12px; }
+      .mj-icono { font-size: 30px; }
+      .mj-progreso { padding: 8px 14px; font-size: 13px; }
+      .mj-plato { width: 70px; height: 70px; }
+      .mj-pregunta-quiz { font-size: 22px; }
+      .mj-boton-opcion { font-size: 16px; padding: 12px; }
+      .mj-personaje, .mj-perro { font-size: 32px; }
+      .mj-bandera { font-size: 26px; }
+      .mj-planta { font-size: 48px; }
+      .modal-final-tarjeta { max-width: 96vw; }
+      .tarjeta-header { padding: 20px 14px 16px 14px; }
+      .tarjeta-avatar { font-size: 56px; width: 80px; height: 80px; }
+      .tarjeta-nombre { font-size: 22px; }
+      .tarjeta-titulo-juego { font-size: 12px; }
+      .tarjeta-rango { padding: 12px 14px; gap: 10px; margin: 14px 14px 0 14px; }
+      .rango-icono { font-size: 44px; }
+      .rango-nombre { font-size: 17px; }
+      .rango-puntos-num { font-size: 26px; }
+      .tarjeta-seccion { padding: 12px 14px 4px 14px; }
+      .tarjeta-seccion-titulo { font-size: 13px; }
+      .estrella-nivel { padding: 3px 1px; }
+      .estrella-nivel-num { font-size: 9px; }
+      .estrella-nivel-estrellas { font-size: 10px; }
+      .estadisticas-grid { gap: 4px; }
+      .estadistica { padding: 6px 2px; }
+      .estadistica-icono { font-size: 20px; }
+      .estadistica-valor { font-size: 15px; }
+      .estadistica-label { font-size: 9.5px; }
+      .tarjeta-mensaje { margin: 12px 14px 4px 14px; font-size: 13px; padding: 10px 12px; }
+      .tarjeta-acciones { padding: 12px 14px 18px 14px; }
+    }
+
+    /* ===== CELULARES PEQUEÑOS / ESTRECHOS ===== */
+    @media (max-width: 420px) {
+      .hud-titulo { font-size: 15px; }
+      .hud-item { font-size: 13px; padding: 6px 10px; }
+      .mision { font-size: 13px; padding: 8px 12px; }
+      .moneda { width: 52px; height: 52px; }
+      .alcancia-wrapper { width: 140px; }
+      .alcancia-wrapper.compacta { width: 78px; }
+      .tienda-wrapper { width: 100px; }
+      .arbol-wrapper { width: 130px; }
+      .barra-progreso { height: 26px; max-width: 240px; }
+      .barra-texto { font-size: 11px; }
+      .grid-avatares { grid-template-columns: repeat(4, 1fr); }
+      .avatar-opcion { font-size: 30px; }
+      .modal-avatar { padding: 18px; }
+      .panel-trabajitos { grid-template-columns: repeat(3, 1fr); }
+      .trabajito-icono { font-size: 22px; }
+      .billete.b10 { width: 60px; height: 34px; }
+      .billete.b20 { width: 64px; height: 36px; }
+      .billete.b50 { width: 68px; height: 38px; }
+    }
+
+    /* ===== LANDSCAPE EN CELULAR (altura baja) ===== */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .escenario { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+      .lado-monedas { border-right: 3px dashed rgba(45,49,66,0.15); border-bottom: none; padding: 8px; }
+      .lado-destinos { padding: 8px 8px 50px 8px; }
+      .hud { padding: 6px 10px; }
+      .hud-titulo { display: none; }
+      .mision { font-size: 12px; padding: 5px 10px; }
+      .alcancia-wrapper { width: 110px; }
+      .arbol-wrapper { width: 100px; }
+      .moneda { width: 46px; height: 46px; }
+      .barra-progreso { height: 22px; max-width: 200px; }
+      .barra-texto { font-size: 10px; }
+      .panel-info { bottom: 4px; }
+      .contador-alcancia { font-size: 13px; padding: 4px 10px; }
+      .contador-alcancia .num { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="hud-titulo">🏦 El Banco <span>Mágico</span></div>
+    <div class="hud-item hud-jugador" id="hud-jugador" style="display:none;">
+      <span class="avatar-mini" id="hud-avatar">🦊</span>
+      <span id="hud-nombre">Jugador</span>
+    </div>
+    <div class="hud-item">⭐ <span id="puntos">0</span></div>
+    <div class="hud-item">🎯 Nivel <span id="nivel-actual">1</span>/<span id="nivel-total">7</span></div>
+    <button class="hud-item boton" onclick="abrirModal('modal-logros')">🏆 Logros</button>
+    <button class="hud-item boton" id="btn-sonido" onclick="alternarSonido()" title="Silenciar / activar sonido">🔊</button>
+    <button class="hud-item boton" onclick="reiniciarTodo()">🔄 Reiniciar</button>
+  </div>
+
+  <div class="mision">
+    <span class="emoji">🎯</span><strong>Tu misión:</strong>
+    <span id="mision-texto">Arrastra monedas a la alcancía. ¡Cuando juntes 10, el banco te regala 1 moneda extra! 🎁</span>
+  </div>
+
+  <div class="escenario" id="escenario">
+    <div class="lado-monedas">
+      <div class="lado-titulo">💼 Haz trabajitos para ganar dinero</div>
+      <div class="panel-trabajitos" id="panel-trabajitos"></div>
+      <div class="lado-titulo lado-titulo-secundario">💰 Tu dinero ganado</div>
+      <div class="zona-monedas" id="zona-monedas"></div>
+    </div>
+
+    <div class="lado-destinos" id="lado-destinos">
+      <!-- Meta del nivel -->
+      <div class="meta-banner" id="meta-banner">
+        <span class="meta-icono" id="meta-icono">🚲</span>
+        <div class="meta-texto">
+          <div class="meta-titulo">Tu meta:</div>
+          <div class="meta-detalle"><span id="meta-objeto">una bicicleta</span> · <span id="meta-precio">$15</span></div>
+        </div>
+        <div class="meta-progreso">
+          <div class="meta-pct" id="meta-pct">$0 / $15</div>
+        </div>
+      </div>
+
+      <div class="destinos" id="destinos"></div>
+
+      <div class="panel-info">
+        <div class="barra-progreso">
+          <div class="barra-fill" id="barra-fill"></div>
+          <div class="barra-texto" id="barra-texto">$0 / $10 para el bonus 🎁</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla inicial: elegir avatar y nombre -->
+  <div class="modal-fondo visible" id="modal-inicio">
+    <div class="modal modal-avatar">
+      <h2>🏦 El Banco Mágico</h2>
+      <div class="subtitulo">Antes de empezar, crea tu jugador 🎮</div>
+
+      <div class="seccion-paso">
+        <h3><span class="pasonum">1</span> Elige tu avatar</h3>
+        <div class="grid-avatares" id="grid-avatares">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <div class="seccion-paso">
+        <h3><span class="pasonum">2</span> Elige tu nombre de gamer</h3>
+        <input type="text" id="input-nombre-gamer" class="input-nombre"
+               placeholder="Escribe tu nombre..." maxlength="16"
+               autocomplete="off" autocapitalize="words" spellcheck="false">
+        <div class="sugerencias-nombre" id="sugerencias-nombre">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <button class="btn-principal" id="btn-empezar" onclick="iniciarJuego()" disabled>
+        ¡Empezar! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de CONCEPTO (antes de un nivel, explica algo nuevo) -->
+  <div class="modal-fondo" id="modal-concepto">
+    <div class="modal modal-concepto">
+      <div class="concepto-icono" id="concepto-icono">💡</div>
+      <h2 id="concepto-tituloh2">¿Sabías que…?</h2>
+      <div class="concepto-titulo" id="concepto-titulo">Concepto</div>
+      <p id="concepto-texto">Explicación.</p>
+      <div class="concepto-ejemplo" id="concepto-ejemplo">Ejemplo</div>
+      <button class="btn-principal" onclick="cerrarConcepto()">¡Entendido! 🚀</button>
+    </div>
+  </div>
+
+  <!-- Modal de PREGUNTA (después de un nivel, comprobación de comprensión) -->
+  <div class="modal-fondo" id="modal-pregunta">
+    <div class="modal modal-pregunta">
+      <div class="pregunta-icono">🤔</div>
+      <h2>¡Pregunta!</h2>
+      <div class="pregunta-texto" id="pregunta-texto">Pregunta aquí</div>
+      <div class="opciones-pregunta" id="opciones-pregunta"></div>
+      <div class="explicacion-pregunta" id="explicacion-pregunta"></div>
+      <button class="btn-principal" id="btn-pregunta-siguiente"
+              onclick="continuarTrasPregunta()" style="display:none;">
+        Siguiente ➡️
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal intro de nivel (la misión-recordatorio) -->
+  <div class="modal-fondo" id="modal-intro-nivel">
+    <div class="modal">
+      <h2 id="intro-nivel-titulo">Nivel 2</h2>
+      <div class="destacado" id="intro-nivel-destacado">Texto destacado</div>
+      <p id="intro-nivel-texto">Descripción</p>
+      <button class="btn-principal" onclick="cerrarModal('modal-intro-nivel')">¡Vamos! 🚀</button>
+    </div>
+  </div>
+
+  <div class="modal-fondo" id="modal-fin-nivel">
+    <div class="modal">
+      <h2 id="titulo-fin-nivel">🎉 ¡Nivel completado!</h2>
+      <div class="estrellas" id="estrellas-resultado">
+        <div class="estrella">⭐</div>
+        <div class="estrella">⭐</div>
+        <div class="estrella">⭐</div>
+      </div>
+      <p id="mensaje-resultado">¡Buen trabajo! Sigue así 💪</p>
+      <p id="lema-resultado" style="font-style:italic;color:#666;font-size:15px;"></p>
+      <button class="btn-principal" id="btn-siguiente" onclick="siguienteNivel()">Siguiente nivel ➡️</button>
+    </div>
+  </div>
+
+  <div class="modal-fondo" id="modal-logros">
+    <div class="modal">
+      <h2>🏆 Tus logros</h2>
+      <div class="lista-logros" id="lista-logros"></div>
+      <button class="btn-principal" onclick="cerrarModal('modal-logros')">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DEL MINI-JUEGO DE TRABAJITO -->
+  <div class="modal-fondo" id="modal-minijuego">
+    <div class="modal modal-minijuego">
+      <div class="mj-header">
+        <span class="mj-icono" id="mj-icono">🛏️</span>
+        <div class="mj-info">
+          <div class="mj-titulo" id="mj-titulo">Tender la cama</div>
+          <div class="mj-instruccion" id="mj-instruccion">Arrastra las piezas a su lugar</div>
+        </div>
+        <button class="mj-cerrar" id="mj-cerrar" onclick="cerrarMiniJuego()" title="Cancelar">✕</button>
+      </div>
+      <div class="mj-arena" id="mj-arena"></div>
+      <div class="mj-progreso" id="mj-progreso"></div>
+    </div>
+  </div>
+
+  <!-- TARJETA FINAL DE PUNTUACIÓN -->
+  <div class="modal-fondo" id="modal-final">
+    <div class="modal modal-final-tarjeta">
+      <!-- Header con avatar y rango -->
+      <div class="tarjeta-header">
+        <div class="tarjeta-confeti">🎉</div>
+        <div class="tarjeta-avatar" id="tarjeta-avatar">🦊</div>
+        <h2 class="tarjeta-nombre"><span id="tarjeta-nombre">Jugador</span></h2>
+        <div class="tarjeta-titulo-juego">¡Has completado El Banco Mágico! 🏆</div>
+      </div>
+
+      <!-- Rango y puntuación total -->
+      <div class="tarjeta-rango" id="tarjeta-rango">
+        <div class="rango-icono" id="rango-icono">🥇</div>
+        <div class="rango-info">
+          <div class="rango-nombre" id="rango-nombre">Experto</div>
+          <div class="rango-puntos">
+            <span class="rango-puntos-num" id="rango-puntos-num">0</span>
+            <span class="rango-puntos-label">puntos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estrellas por nivel -->
+      <div class="tarjeta-seccion">
+        <div class="tarjeta-seccion-titulo">⭐ Estrellas por nivel</div>
+        <div class="estrellas-niveles" id="estrellas-niveles"></div>
+        <div class="estrellas-total" id="estrellas-total">⭐ 0 / 21 estrellas</div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="tarjeta-seccion">
+        <div class="tarjeta-seccion-titulo">📊 Tus estadísticas</div>
+        <div class="estadisticas-grid">
+          <div class="estadistica">
+            <div class="estadistica-icono">💼</div>
+            <div class="estadistica-valor" id="stat-trabajitos">0</div>
+            <div class="estadistica-label">Trabajitos</div>
+          </div>
+          <div class="estadistica">
+            <div class="estadistica-icono">💰</div>
+            <div class="estadistica-valor" id="stat-dinero">$0</div>
+            <div class="estadistica-label">Ahorrado</div>
+          </div>
+          <div class="estadistica">
+            <div class="estadistica-icono">🎁</div>
+            <div class="estadistica-valor" id="stat-bonus">0</div>
+            <div class="estadistica-label">Bonus</div>
+          </div>
+          <div class="estadistica">
+            <div class="estadistica-icono">🧠</div>
+            <div class="estadistica-valor" id="stat-preguntas">0/7</div>
+            <div class="estadistica-label">Preguntas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensaje pedagógico final compacto -->
+      <div class="tarjeta-mensaje" id="tarjeta-mensaje">
+        ¡Eres un experto del ahorro! ✨
+      </div>
+
+      <div class="tarjeta-acciones">
+        <button class="btn-principal" onclick="reiniciarTodo()">Jugar otra vez 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ESTADO GLOBAL
+    const estado = {
+      nivel: 1,
+      puntos: 0,
+      sonido: true,
+      // --- Dinero ---
+      dineroAhorrado: 0,           // valor total acumulado histórico
+      dineroEnPanel: 0,            // valor en el panel izquierdo sin guardar
+      dineroMetidoNivel: 0,        // valor metido en alcancía este nivel
+      dineroGastado: 0,            // valor gastado en tienda este nivel
+      dineroParaSiguienteBonus: 0, // contador hacia el siguiente bonus (en valor)
+      bonusRecibidos: 0,
+      ahorradoPorAlcancia: { a: 0, b: 0, c: 0 },
+      // --- Trabajitos ---
+      trabajitosCompletados: 0,
+      trabajitosEnProceso: new Set(),
+      // --- Otros ---
+      monedasDisponibles: 0,
+      estrellasPorNivel: {},
+      // --- Jugador ---
+      avatar: '',
+      nombreJugador: '',
+      preguntasAcertadas: 0,
+      preguntasFalladas: 0,
+    };
+
+    // AVATARES disponibles para elegir
+    const avatares = ['🦊','🐯','🐻','🦄','🐲','🐼','🐸','🐱'];
+
+    // SUGERENCIAS de nombre de gamer
+    const sugerenciasNombre = [
+      'DragónDorado','ReinaCoin','AhorroNinja','MoneditaMágica',
+      'CapitánAhorro','MisterCoin','SuperBancario','GamerOro',
+      'ZorroAstuto','TigreVeloz','OsoFuerte','LunaMágica'
+    ];
+
+    // ===== DENOMINACIONES (monedas y billetes) =====
+    // Cada una tiene valor, tipo (moneda/billete), color de relleno y de borde.
+    const denominaciones = {
+      m1:  { valor: 1,  tipo: 'moneda',  color: '#FFC93C', borde: '#C8881C', textoColor: '#7A4A0E' },
+      m5:  { valor: 5,  tipo: 'moneda',  color: '#C4D8E0', borde: '#5A7A8C', textoColor: '#2C4452' },
+      b10: { valor: 10, tipo: 'billete', color: '#A8E0B5', borde: '#3F7A4F', textoColor: '#1F3F25' },
+      b20: { valor: 20, tipo: 'billete', color: '#F4B5DD', borde: '#A53D7E', textoColor: '#52183B' },
+      b50: { valor: 50, tipo: 'billete', color: '#C9A8E8', borde: '#6B3DA0', textoColor: '#33174F' },
+    };
+
+    // ===== TRABAJITOS =====
+    // Cada uno define qué dinero entrega cuando se completa.
+    // El payload es una lista de denominaciones específicas (no aleatorias) para que el niño
+    // vea siempre las mismas piezas asociadas al mismo trabajito.
+    const trabajitos = [
+      { id: 'cama',       icono: '🛏️', nombre: 'Tender la cama',     pago: ['m1'],                     valorTotal: 1,  duracion: 1500 },
+      { id: 'plantas',    icono: '🌱', nombre: 'Regar plantas',      pago: ['m1','m1'],                valorTotal: 2,  duracion: 1800 },
+      { id: 'barrer',     icono: '🧹', nombre: 'Barrer la casa',     pago: ['m1','m1'],                valorTotal: 2,  duracion: 2000 },
+      { id: 'platos',     icono: '🍽️', nombre: 'Lavar los platos',   pago: ['m1','m1','m1'],           valorTotal: 3,  duracion: 2200 },
+      { id: 'perro',      icono: '🐕', nombre: 'Pasear al perro',    pago: ['m5'],                     valorTotal: 5,  duracion: 2400 },
+      { id: 'tarea',      icono: '📚', nombre: 'Hacer la tarea',     pago: ['m5'],                     valorTotal: 5,  duracion: 2600 },
+      { id: 'carro',      icono: '🚗', nombre: 'Lavar el carro',     pago: ['b10'],                    valorTotal: 10, duracion: 3000 },
+      { id: 'notas',      icono: '✏️', nombre: 'Sacar buenas notas', pago: ['b20'],                    valorTotal: 20, duracion: 3500 },
+    ];
+
+    // NIVELES
+    // NIVELES
+    const niveles = [
+      {
+        id: 1, nombre: 'Tu primera bicicleta',
+        meta: { icono: '🚲', objeto: 'una bicicleta', precio: 15 },
+        mision: '¡Haz trabajitos, gana dinero y ahorra $15 para tu bicicleta! 🚲',
+        valorObjetivo: 15, bonusCada: 10, bonusCantidad: 1,
+        trabajitosDisponibles: ['cama','plantas','barrer','platos'],
+        tieneTienda: false, bonusGeneraBonus: false, multi: false,
+        lema: 'Cada moneda que ganas trabajando es una semilla. 🌱',
+        concepto: {
+          icono: '💼',
+          titulo: 'Concepto: GANAR DINERO',
+          texto: 'El dinero no aparece solo: se gana haciendo trabajitos y esfuerzos. Cuando ayudas en casa, te lo agradecen con dinero.',
+          ejemplo: 'Ejemplo: Si tiendes la cama, te dan <strong>$1</strong>. Si lavas los platos, te dan <strong>$3</strong>. ¡Y cada uno se guarda en la alcancía! 🐷',
+        },
+        pregunta: {
+          texto: '¿Cómo se gana el dinero en este juego?',
+          opciones: [
+            'Aparece solo, por arte de magia 🪄',
+            'Haciendo trabajitos y esfuerzos 💼',
+            'Esperando sentado sin hacer nada 😴',
+          ],
+          correcta: 1,
+          explicacion: 'En la vida real (y en este juego), el dinero <strong>se gana trabajando</strong>. Cada esfuerzo tiene su recompensa.',
+        },
+      },
+      {
+        id: 2, nombre: 'Tus zapatos nuevos',
+        meta: { icono: '👟', objeto: 'unos zapatos nuevos', precio: 25 },
+        mision: 'Gana y ahorra $25 para tus zapatos. Cada $10 ahorrados, ¡bonus de $1! 🎁',
+        valorObjetivo: 25, bonusCada: 10, bonusCantidad: 1,
+        trabajitosDisponibles: ['plantas','platos','perro','tarea'],
+        tieneTienda: false, bonusGeneraBonus: false, multi: false,
+        intro: {
+          titulo: '🌳 Tu árbol del dinero',
+          destacado: 'Cuando ahorras, aparece un árbol mágico que crece con tu dinero.',
+          texto: 'Cada bonus que ganas hace crecer una fruta dorada. 🍎',
+        },
+        lema: 'El dinero ahorrado trabaja por ti mientras duermes. 😴💰',
+        concepto: {
+          icono: '💵',
+          titulo: 'Concepto: MONEDAS Y BILLETES',
+          texto: 'No todo el dinero se ve igual. Hay monedas pequeñas (de $1, $5) y billetes grandes ($10, $20). ¡Cada uno vale algo distinto!',
+          ejemplo: 'Un billete de <strong>$10</strong> 💵 vale lo mismo que <strong>diez monedas de $1</strong> 🪙. Más fácil de cargar, ¿no? 🎒',
+        },
+        pregunta: {
+          texto: '¿Qué vale más?',
+          opciones: [
+            'Una moneda de $5 🪙',
+            'Un billete de $10 💵',
+            'Las dos cosas valen lo mismo 🤝',
+          ],
+          correcta: 1,
+          explicacion: 'El billete de <strong>$10</strong> vale el doble que la moneda de $5. Siempre fíjate en el número que dice el dinero.',
+        },
+      },
+      {
+        id: 3, nombre: 'Tu skate soñado',
+        meta: { icono: '🛹', objeto: 'un skate', precio: 40 },
+        mision: 'Ahorra $40 para tu skate. ¡Trabaja, ahorra y mira crecer tu árbol! 🌳',
+        valorObjetivo: 40, bonusCada: 10, bonusCantidad: 1,
+        trabajitosDisponibles: ['barrer','platos','perro','tarea','carro'],
+        tieneTienda: false, bonusGeneraBonus: false, multi: false,
+        lema: 'Con paciencia, tu dinero se convierte en más dinero. 🌳✨',
+        concepto: {
+          icono: '🎯',
+          titulo: 'Concepto: META DE AHORRO',
+          texto: 'Una meta es algo que quieres comprar o lograr. Cuando tienes una meta clara, ahorrar es más fácil porque sabes para qué.',
+          ejemplo: 'Tu meta hoy: <strong>un skate de $40</strong> 🛹. Cada vez que metes dinero a la alcancía, te acercas. ¡La barra te dice cuánto te falta! 🎯',
+        },
+        pregunta: {
+          texto: '¿Por qué es bueno tener una META cuando ahorras?',
+          opciones: [
+            'Porque suena bonito 🎵',
+            'Porque sabes para qué guardas y te motivas más 🎯',
+            'Porque el banco te obliga 🏦',
+          ],
+          correcta: 1,
+          explicacion: 'Tener una meta clara te ayuda a no rendirte. <strong>Saber para qué ahorras</strong> hace todo más fácil.',
+        },
+      },
+      {
+        id: 4, nombre: 'La consola tentadora',
+        meta: { icono: '🎮', objeto: 'una consola', precio: 50 },
+        mision: 'Ahorra $50 para la consola. ¡Cuidado con la tienda 🍭 de golosinas!',
+        valorObjetivo: 50, bonusCada: 10, bonusCantidad: 1,
+        trabajitosDisponibles: ['platos','perro','tarea','carro','notas'],
+        tieneTienda: true, bonusGeneraBonus: false, multi: false,
+        intro: {
+          titulo: '🍭 ¡Tentación!',
+          destacado: 'Apareció una tienda de golosinas. Si llevas dinero ahí, se gasta y NO crece.',
+          texto: '¿Comprar dulces ahora o ahorrar para la consola? ¡Tú decides! 🤔',
+        },
+        lema: 'Esperar a veces vale más que gastar al toque. ⏳',
+        concepto: {
+          icono: '🤔',
+          titulo: 'Concepto: DECISIÓN INTELIGENTE',
+          texto: 'Cada vez que tienes dinero decides: ¿gastar AHORA en algo pequeño, o ahorrar para algo GRANDE?',
+          ejemplo: 'Si gastas $5 en dulces 🍭, los dulces se acaban en 5 minutos. Si ahorras $5 más, te acercas a la <strong>consola</strong> 🎮 que durará años. ¿Qué prefieres?',
+        },
+        pregunta: {
+          texto: 'Tienes $10. ¿Qué decisión te trae MÁS felicidad a largo plazo?',
+          opciones: [
+            'Gastarlos todos en dulces hoy 🍭',
+            'Ahorrarlos para tu meta (la consola) 🎮',
+            'Esconderlos y olvidarlos 🤫',
+          ],
+          correcta: 1,
+          explicacion: 'Ahorrando llegas a tu meta y obtienes algo que <strong>te durará mucho más</strong>. Los dulces se acaban, la consola no.',
+        },
+      },
+      {
+        id: 5, nombre: 'Tu computador',
+        meta: { icono: '💻', objeto: 'un computador', precio: 60 },
+        mision: 'Ahorra $60 para el computador. ¡Ahora cada $10 te dan $2 de regalo! 🎁🎁',
+        valorObjetivo: 60, bonusCada: 10, bonusCantidad: 2,
+        trabajitosDisponibles: ['perro','tarea','carro','notas'],
+        tieneTienda: false, bonusGeneraBonus: false, multi: false,
+        intro: {
+          titulo: '🎁🎁 ¡Bonus doble!',
+          destacado: 'El banco te quiere más: ahora por cada $10, te regala $2.',
+          texto: 'Mientras más tiempo ahorras, mejor te trata el banco. 🏦',
+        },
+        lema: 'Mientras más ahorras, mejor te trata el banco. 🏆',
+        concepto: {
+          icono: '📈',
+          titulo: 'Concepto: TASA DE INTERÉS',
+          texto: 'La "tasa de interés" es la cantidad de regalo que te da el banco por ahorrar. Algunos bancos pagan más, otros menos.',
+          ejemplo: 'Antes te daban <strong>$1 por cada $10</strong>. Ahora te dan <strong>$2 por cada $10</strong>. ¡El doble de interés! 📈',
+        },
+        pregunta: {
+          texto: 'Un banco te da $2 por cada $10 ahorrados. Otro te da $1 por cada $10. ¿Cuál te conviene más?',
+          opciones: [
+            'El que te da $1 🪙',
+            'El que te da $2 🎁🎁',
+            'Da igual, los dos son iguales 🤷',
+          ],
+          correcta: 1,
+          explicacion: 'Siempre elige el banco con <strong>mejor tasa de interés</strong>. Más regalo = tu dinero crece más rápido.',
+        },
+      },
+      {
+        id: 6, nombre: 'Tu viaje soñado',
+        meta: { icono: '✈️', objeto: 'un viaje', precio: 50 },
+        mision: 'Ahorra $50 para tu viaje. ¡Los bonus también ayudan a ganar más bonus! 🌀',
+        valorObjetivo: 50, bonusCada: 10, bonusCantidad: 1,
+        trabajitosDisponibles: ['platos','perro','tarea','carro','notas'],
+        tieneTienda: false, bonusGeneraBonus: true, multi: false,
+        intro: {
+          titulo: '🌀 El truco mágico',
+          destacado: 'Los billetes de regalo también te ayudan a ganar más regalos.',
+          texto: 'Un regalo trae otro regalo. Así crece el dinero de verdad. ✨',
+        },
+        lema: 'Un regalo trae otro regalo. Así crece el dinero de verdad. ✨',
+        concepto: {
+          icono: '🌀',
+          titulo: 'Concepto: INTERÉS COMPUESTO',
+          texto: 'Cuando el regalo que recibes TAMBIÉN te trae MÁS regalos, se llama "interés compuesto". Es la magia más poderosa del dinero.',
+          ejemplo: 'Ahorras $10 → te dan $1 (ahora tienes $11). Ese $1 también suma para el siguiente bonus. ¡Sin trabajar extra ganas más! 🌀',
+        },
+        pregunta: {
+          texto: '¿Qué hace que el dinero crezca más rápido en este nivel?',
+          opciones: [
+            'Trabajar muchísimo sin parar 😰',
+            'Los bonus se suman y generan más bonus 🌀',
+            'Pedirle ayuda al banco 🆘',
+          ],
+          correcta: 1,
+          explicacion: 'El <strong>interés compuesto</strong> es la magia: cada regalo se convierte en una semilla nueva. ¡Por eso ahorrar pronto vale tanto!',
+        },
+      },
+      {
+        id: 7, nombre: 'El bosque del dinero',
+        meta: { icono: '🏠', objeto: 'tu casa de los sueños', precio: 90 },
+        mision: 'Ahorra $90 para tu casa, ¡repartido en 3 alcancías diferentes! 🌳🌳🌳',
+        valorObjetivo: 90, bonusCada: 10, bonusCantidad: 1,
+        trabajitosDisponibles: ['perro','tarea','carro','notas'],
+        tieneTienda: false, bonusGeneraBonus: true, multi: true,
+        intro: {
+          titulo: '🌳🌳🌳 El bosque',
+          destacado: 'Reparte tus ahorros en 3 alcancías diferentes.',
+          texto: 'Cuando guardas en varios lugares, tu dinero está más seguro y crece más. 🌲',
+        },
+        lema: 'Repartir el ahorro lo hace más fuerte. 💪',
+        concepto: {
+          icono: '🌳',
+          titulo: 'Concepto: DIVERSIFICAR',
+          texto: 'Diversificar es guardar tu dinero en VARIOS lugares en vez de uno solo. Así está más seguro.',
+          ejemplo: 'Si guardas todo en UNA alcancía y se rompe, lo pierdes todo. Si guardas en <strong>3 alcancías</strong>, aunque una falle, ¡las otras dos siguen creciendo! 🌲🌲🌲',
+        },
+        pregunta: {
+          texto: '¿Por qué es buena idea ahorrar en VARIOS lugares?',
+          opciones: [
+            'Porque parece que tengo más dinero 🤥',
+            'Porque está más seguro y crece en varios lados 🌳🌳🌳',
+            'Porque es más divertido contar monedas 🔢',
+          ],
+          correcta: 1,
+          explicacion: 'Repartir el ahorro (<strong>diversificar</strong>) hace que tu dinero esté más seguro. Si algo falla en un lugar, los otros siguen bien.',
+        },
+      },
+        ];
+    document.getElementById('nivel-total').textContent = niveles.length;
+
+    // LOGROS
+    const logros = [
+      { id: 'primer-trabajito', nombre: 'Primer trabajito',   descripcion: 'Completa tu primer trabajito',     icono: '💼', desbloqueado: false },
+      { id: 'primer-ahorro',   nombre: 'Primer ahorrito',     descripcion: 'Guarda tu primera moneda',          icono: '🪙', desbloqueado: false },
+      { id: 'primer-bonus',    nombre: '¡Bonus desbloqueado!', descripcion: 'Recibe tu primer billete de regalo', icono: '🎁', desbloqueado: false },
+      { id: 'trabajador',      nombre: 'Trabajador',          descripcion: 'Completa TODOS los trabajitos de un nivel', icono: '⭐', desbloqueado: false },
+      { id: 'meta-cumplida',   nombre: 'Meta cumplida',       descripcion: 'Ahorra para tu primera meta',       icono: '🎯', desbloqueado: false },
+      { id: 'paciente',        nombre: 'Paciente',            descripcion: 'Ahorra sin gastar nada en la tienda', icono: '🧘', desbloqueado: false },
+      { id: 'arbol-florece',   nombre: 'Árbol florece',       descripcion: 'Haz crecer tu árbol del dinero',    icono: '🌳', desbloqueado: false },
+      { id: 'inversor',        nombre: 'Mini inversor',       descripcion: 'Recibe 3 bonus del banco',          icono: '📈', desbloqueado: false },
+      { id: 'resiste-tienda',  nombre: 'Resistente',          descripcion: 'Pasa el nivel 4 sin gastar nada',   icono: '🛡️', desbloqueado: false },
+      { id: 'bonus-doble',     nombre: 'Bonus doble',         descripcion: 'Recibe un bonus de 2 monedas',      icono: '🎁', desbloqueado: false },
+      { id: 'magia-compuesta', nombre: 'Magia compuesta',     descripcion: 'Que un bonus te dé otro bonus',     icono: '🌀', desbloqueado: false },
+      { id: 'jardinero',       nombre: 'Jardinero',           descripcion: 'Haz crecer las 3 alcancías',        icono: '🌲', desbloqueado: false },
+      { id: 'sabio',           nombre: 'Sabio del dinero',    descripcion: 'Acierta 3 preguntas seguidas',     icono: '🧠', desbloqueado: false },
+      { id: 'graduado',        nombre: 'Graduado',            descripcion: 'Acierta TODAS las preguntas',      icono: '🎓', desbloqueado: false },
+      { id: 'maestro-ahorro',  nombre: 'Maestro del ahorro',  descripcion: 'Completa todos los niveles',        icono: '🏆', desbloqueado: false },
+    ];
+
+    function desbloquear(id) {
+      const l = logros.find(x => x.id === id);
+      if (!l || l.desbloqueado) return;
+      l.desbloqueado = true;
+      mostrarToastLogro(l);
+      sonidoLogro();
+      renderListaLogros();
+    }
+    function renderListaLogros() {
+      const cont = document.getElementById('lista-logros');
+      cont.innerHTML = '';
+      for (const l of logros) {
+        const div = document.createElement('div');
+        div.className = 'logro' + (l.desbloqueado ? '' : ' bloqueado');
+        div.innerHTML = `
+          <div class="logro-icono">${l.icono}</div>
+          <div class="logro-info">
+            <h3>${l.nombre}</h3>
+            <p>${l.descripcion}</p>
+          </div>`;
+        cont.appendChild(div);
+      }
+    }
+    renderListaLogros();
+
+    function sumarPuntos(cantidad) {
+      estado.puntos += cantidad;
+      const el = document.getElementById('puntos');
+      el.textContent = estado.puntos;
+      el.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }],
+        { duration: 380, easing: 'cubic-bezier(.5,1.6,.5,1)' }
+      );
+    }
+
+    // SVG
+    function svgAlcancia(color1, color2, etiqueta) {
+      return `
+        <svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="140" cy="135" rx="115" ry="75" fill="${color1}" stroke="#2D3142" stroke-width="5"/>
+          <ellipse cx="100" cy="105" rx="35" ry="15" fill="rgba(255,255,255,0.4)"/>
+          <path d="M 50 75 Q 35 60 45 95 Q 55 85 65 90 Z" fill="${color2}" stroke="#2D3142" stroke-width="4"/>
+          <ellipse cx="35" cy="135" rx="22" ry="20" fill="${color2}" stroke="#2D3142" stroke-width="4"/>
+          <circle cx="28" cy="130" r="3" fill="#2D3142"/>
+          <circle cx="40" cy="130" r="3" fill="#2D3142"/>
+          <circle cx="75" cy="110" r="7" fill="white" stroke="#2D3142" stroke-width="3"/>
+          <circle cx="76" cy="111" r="3.5" fill="#2D3142"/>
+          <rect x="65"  y="195" width="25" height="20" rx="6" fill="${color2}" stroke="#2D3142" stroke-width="4"/>
+          <rect x="105" y="200" width="25" height="20" rx="6" fill="${color2}" stroke="#2D3142" stroke-width="4"/>
+          <rect x="155" y="200" width="25" height="20" rx="6" fill="${color2}" stroke="#2D3142" stroke-width="4"/>
+          <rect x="195" y="195" width="25" height="20" rx="6" fill="${color2}" stroke="#2D3142" stroke-width="4"/>
+          <path d="M 255 130 Q 270 120 268 140 Q 260 135 255 145 Z" fill="${color2}" stroke="#2D3142" stroke-width="4"/>
+          <rect x="115" y="65" width="50" height="10" rx="5" fill="#2D3142"/>
+          <circle cx="55" cy="155" r="10" fill="rgba(255,255,255,0.5)"/>
+        </svg>`;
+    }
+    function svgTienda() {
+      return `
+        <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 20 70 L 110 20 L 200 70 Z" fill="#C084FC" stroke="#2D3142" stroke-width="4"/>
+          <rect x="35" y="70" width="150" height="115" fill="#FFF1B8" stroke="#2D3142" stroke-width="4"/>
+          <rect x="55" y="85" width="110" height="22" fill="#FF6B6B" stroke="#2D3142" stroke-width="3" rx="4"/>
+          <text x="110" y="102" text-anchor="middle" font-size="13" font-weight="900" fill="white" font-family="Quicksand">GOLOSINAS</text>
+          <rect x="55" y="118" width="110" height="55" fill="#FFE4F1" stroke="#2D3142" stroke-width="3" rx="4"/>
+          <circle cx="75" cy="145" r="9" fill="#FF6B6B" stroke="#2D3142" stroke-width="2"/>
+          <circle cx="110" cy="145" r="9" fill="#4ECDC4" stroke="#2D3142" stroke-width="2"/>
+          <circle cx="145" cy="145" r="9" fill="#FFD93D" stroke="#2D3142" stroke-width="2"/>
+          <rect x="95" y="153" width="30" height="32" fill="#9333EA" stroke="#2D3142" stroke-width="3" rx="2"/>
+          <circle cx="118" cy="170" r="2" fill="#FFD93D"/>
+          <path d="M 25 70 L 30 80 L 35 70 Z" fill="#FF6B6B" stroke="#2D3142" stroke-width="1.5"/>
+          <path d="M 195 70 L 190 80 L 185 70 Z" fill="#4ECDC4" stroke="#2D3142" stroke-width="1.5"/>
+        </svg>`;
+    }
+    // SVG de una moneda. Recibe un id de denominación (m1, m5) o 'bonus'.
+    function svgMoneda(denom = 'm1') {
+      let color, borde, textoColor, valor;
+      if (denom === 'bonus') {
+        color = '#FFB347'; borde = '#D45A1A'; textoColor = '#7A2A0E'; valor = '★';
+      } else {
+        const d = denominaciones[denom];
+        color = d.color; borde = d.borde; textoColor = d.textoColor; valor = '$' + d.valor;
+      }
+      const fontSize = (denom === 'bonus' || denom === 'm1') ? 22 : 18;
+      return `
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+          <circle cx="32" cy="32" r="28" fill="${color}" stroke="${borde}" stroke-width="4"/>
+          <circle cx="32" cy="32" r="22" fill="none" stroke="${borde}" stroke-width="2" stroke-dasharray="2 3"/>
+          <ellipse cx="22" cy="22" rx="8" ry="4" fill="rgba(255,255,255,0.55)" transform="rotate(-30 22 22)"/>
+          <text x="32" y="40" text-anchor="middle" font-size="${fontSize}" font-weight="900" fill="${textoColor}" font-family="Quicksand">${valor}</text>
+        </svg>`;
+    }
+
+    // SVG de un billete. Recibe un id de denominación (b10, b20, b50) o 'bonus'.
+    function svgBillete(denom) {
+      let color, borde, textoColor, valor;
+      if (denom === 'bonus') {
+        color = '#FFB347'; borde = '#D45A1A'; textoColor = '#7A2A0E'; valor = '★';
+      } else {
+        const d = denominaciones[denom];
+        color = d.color; borde = d.borde; textoColor = d.textoColor; valor = '$' + d.valor;
+      }
+      return `
+        <svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+          <rect x="3" y="3" width="94" height="54" rx="8" fill="${color}" stroke="${borde}" stroke-width="3"/>
+          <rect x="9" y="9" width="82" height="42" rx="4" fill="none" stroke="${borde}" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <circle cx="22" cy="30" r="9" fill="rgba(255,255,255,0.55)" stroke="${borde}" stroke-width="1.5"/>
+          <text x="22" y="34" text-anchor="middle" font-size="10" font-weight="900" fill="${textoColor}" font-family="Quicksand">$</text>
+          <text x="62" y="38" text-anchor="middle" font-size="22" font-weight="900" fill="${textoColor}" font-family="Quicksand">${valor}</text>
+        </svg>`;
+    }
+
+    // =====================================================================
+    // TRABAJITOS — el niño gana dinero completando tareas
+    // =====================================================================
+    function construirPanelTrabajitos() {
+      const panel = document.getElementById('panel-trabajitos');
+      panel.innerHTML = '';
+      const cfg = niveles[estado.nivel - 1];
+      const disponibles = cfg.trabajitosDisponibles || trabajitos.map(t => t.id);
+      // Filtrar y mantener orden por valor (de menor a mayor)
+      const lista = trabajitos.filter(t => disponibles.includes(t.id));
+
+      for (const tb of lista) {
+        const card = document.createElement('button');
+        card.className = 'trabajito-card';
+        card.dataset.tid = tb.id;
+        card.innerHTML = `
+          <div class="trabajito-icono">${tb.icono}</div>
+          <div class="trabajito-nombre">${tb.nombre}</div>
+          <div class="trabajito-pago">+$${tb.valorTotal}</div>
+          <div class="trabajito-barra"><div class="trabajito-barra-fill"></div></div>`;
+        card.onclick = () => iniciarTrabajito(tb, card);
+        panel.appendChild(card);
+      }
+    }
+
+    // =====================================================================
+    // MINI-JUEGOS DE TRABAJITOS
+    // Cada trabajito tiene su propia mecánica. Todos comparten el modal
+    // 'modal-minijuego'. Cuando el niño completa el objetivo, se llama
+    // onExito(); si toca cancelar, onCancelar().
+    // =====================================================================
+    let minijuegoOnExito = null;
+    let minijuegoOnCancelar = null;
+    let minijuegoActivo = null;
+
+    function abrirMiniJuego(tb, onExito, onCancelar) {
+      minijuegoOnExito = onExito;
+      minijuegoOnCancelar = onCancelar;
+      minijuegoActivo = tb.id;
+      document.getElementById('mj-icono').textContent = tb.icono;
+      document.getElementById('mj-titulo').textContent = tb.nombre;
+
+      const arena = document.getElementById('mj-arena');
+      arena.innerHTML = '';
+      arena.classList.remove('exito');
+      document.getElementById('mj-progreso').innerHTML = '';
+
+      // Cargar el mini-juego específico
+      const fn = miniJuegos[tb.id];
+      if (typeof fn === 'function') {
+        fn(arena, () => terminarMiniJuegoConExito());
+      } else {
+        // Fallback: barra de progreso simple
+        document.getElementById('mj-instruccion').textContent = 'Espera mientras trabajas…';
+        const inicio = performance.now();
+        const dur = tb.duracion || 2000;
+        actualizarBarraMJ(0);
+        function tick(now) {
+          const pct = Math.min(100, ((now - inicio) / dur) * 100);
+          actualizarBarraMJ(pct / 100);
+          if (pct < 100 && minijuegoActivo === tb.id) requestAnimationFrame(tick);
+          else if (pct >= 100) terminarMiniJuegoConExito();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      abrirModal('modal-minijuego');
+    }
+
+    function cerrarMiniJuego() {
+      // Cancelación del usuario (botón X)
+      const cb = minijuegoOnCancelar;
+      minijuegoOnExito = null;
+      minijuegoOnCancelar = null;
+      minijuegoActivo = null;
+      cerrarModal('modal-minijuego');
+      if (typeof cb === 'function') cb();
+    }
+
+    function terminarMiniJuegoConExito() {
+      const arena = document.getElementById('mj-arena');
+      if (arena) arena.classList.add('exito');
+      sonidoTrabajitoFin();
+      const cb = minijuegoOnExito;
+      minijuegoOnExito = null;
+      minijuegoOnCancelar = null;
+      minijuegoActivo = null;
+      // Pequeña pausa para que se vea la animación de éxito
+      setTimeout(() => {
+        cerrarModal('modal-minijuego');
+        if (typeof cb === 'function') cb();
+      }, 700);
+    }
+
+    function actualizarInstruccion(texto) {
+      document.getElementById('mj-instruccion').textContent = texto;
+    }
+
+    function actualizarBarraMJ(frac) {
+      // frac entre 0 y 1
+      const cont = document.getElementById('mj-progreso');
+      if (!cont.querySelector('.mj-progreso-barra')) {
+        cont.innerHTML = `
+          <span id="mj-progreso-texto">🎯 Progreso</span>
+          <div class="mj-progreso-barra"><div class="mj-progreso-fill" id="mj-progreso-fill"></div></div>
+          <span id="mj-progreso-pct">0%</span>`;
+      }
+      const fill = document.getElementById('mj-progreso-fill');
+      const pct = document.getElementById('mj-progreso-pct');
+      if (fill) fill.style.width = (frac * 100) + '%';
+      if (pct)  pct.textContent = Math.round(frac * 100) + '%';
+    }
+
+    // Helper: hace un elemento arrastrable dentro de la arena
+    function arrastrableEnArena(elem, arena, onSoltar) {
+      let dragging = false, offX = 0, offY = 0;
+      const inicio = (cx, cy) => {
+        if (elem.classList.contains('colocada')) return;
+        dragging = true;
+        elem.classList.add('arrastrando');
+        const r = elem.getBoundingClientRect();
+        offX = cx - r.left;
+        offY = cy - r.top;
+      };
+      const mover = (cx, cy) => {
+        if (!dragging) return;
+        const ar = arena.getBoundingClientRect();
+        let x = cx - ar.left - offX;
+        let y = cy - ar.top  - offY;
+        x = Math.max(0, Math.min(x, ar.width  - elem.offsetWidth));
+        y = Math.max(0, Math.min(y, ar.height - elem.offsetHeight));
+        elem.style.left = x + 'px';
+        elem.style.top  = y + 'px';
+      };
+      const soltar = (cx, cy) => {
+        if (!dragging) return;
+        dragging = false;
+        elem.classList.remove('arrastrando');
+        if (onSoltar) onSoltar(elem);
+      };
+      elem.addEventListener('mousedown', e => { e.preventDefault(); inicio(e.clientX, e.clientY); });
+      const mmove = e => mover(e.clientX, e.clientY);
+      const mup   = e => soltar(e.clientX, e.clientY);
+      document.addEventListener('mousemove', mmove);
+      document.addEventListener('mouseup',   mup);
+      elem.addEventListener('touchstart', e => {
+        e.preventDefault(); const t = e.touches[0]; inicio(t.clientX, t.clientY);
+      }, { passive: false });
+      const tmove = e => {
+        if (!dragging) return;
+        e.preventDefault(); const t = e.touches[0]; mover(t.clientX, t.clientY);
+      };
+      const tend = e => {
+        if (!dragging) return;
+        const t = (e.changedTouches && e.changedTouches[0]) || { clientX: 0, clientY: 0 };
+        soltar(t.clientX, t.clientY);
+      };
+      document.addEventListener('touchmove', tmove, { passive: false });
+      document.addEventListener('touchend',  tend);
+    }
+
+    // Definición de cada mini-juego
+    const miniJuegos = {
+
+      // 🛏️ TENDER LA CAMA — arrastrar 3 piezas (sábana, almohada, peluche) a sus huecos
+      cama: (arena, terminar) => {
+        actualizarInstruccion('Arrastra cada pieza a su lugar en la cama');
+        // Cama base
+        const cama = document.createElement('div');
+        cama.style.cssText = 'position:absolute;left:8%;top:35%;width:84%;height:55%;background:#A8E0B5;border:4px solid #2D3142;border-radius:18px;';
+        arena.appendChild(cama);
+        // Objetivos (siluetas)
+        const objs = [
+          { id: 'sabana',   icono: '🛌', x: 15, y: 50, w: 80, h: 80, label: 'Sábana' },
+          { id: 'almohada', icono: '🪶', x: 25, y: 45, w: 70, h: 70, label: 'Almohada' },
+          { id: 'peluche',  icono: '🧸', x: 65, y: 50, w: 70, h: 70, label: 'Peluche' },
+        ];
+        const piezasPosIni = [
+          { x: 5,  y: 8 },
+          { x: 45, y: 4 },
+          { x: 78, y: 10 },
+        ];
+        let colocadas = 0;
+        const total = objs.length;
+        actualizarBarraMJ(0);
+        // Crear objetivos (zonas)
+        objs.forEach((o, i) => {
+          const obj = document.createElement('div');
+          obj.className = 'mj-objetivo';
+          obj.dataset.target = o.id;
+          obj.style.left = o.x + '%';
+          obj.style.top  = o.y + '%';
+          obj.style.width = o.w + 'px';
+          obj.style.height = o.h + 'px';
+          obj.style.display = 'flex';
+          obj.style.alignItems = 'center';
+          obj.style.justifyContent = 'center';
+          obj.innerHTML = `<span style="font-size:38px;opacity:0.4;">${o.icono}</span>`;
+          arena.appendChild(obj);
+        });
+        // Crear piezas
+        objs.forEach((o, i) => {
+          const p = document.createElement('div');
+          p.className = 'mj-pieza';
+          p.dataset.matches = o.id;
+          p.style.left = piezasPosIni[i].x + '%';
+          p.style.top  = piezasPosIni[i].y + '%';
+          p.style.fontSize = '46px';
+          p.textContent = o.icono;
+          arena.appendChild(p);
+          arrastrableEnArena(p, arena, (elem) => {
+            // Chequear si está sobre el objetivo correcto
+            const target = arena.querySelector(`.mj-objetivo[data-target="${elem.dataset.matches}"]`);
+            if (!target) return;
+            const er = elem.getBoundingClientRect();
+            const tr = target.getBoundingClientRect();
+            const ex = er.left + er.width / 2;
+            const ey = er.top  + er.height / 2;
+            const cerca = ex >= tr.left - 20 && ex <= tr.right + 20 &&
+                          ey >= tr.top  - 20 && ey <= tr.bottom + 20;
+            if (cerca) {
+              // Encajar al centro del objetivo
+              const ar = arena.getBoundingClientRect();
+              elem.style.left = (tr.left - ar.left + tr.width / 2 - elem.offsetWidth / 2) + 'px';
+              elem.style.top  = (tr.top  - ar.top  + tr.height / 2 - elem.offsetHeight / 2) + 'px';
+              elem.classList.add('colocada');
+              target.classList.add('activo');
+              tocarTono(880, 0.1);
+              colocadas++;
+              actualizarBarraMJ(colocadas / total);
+              if (colocadas === total) setTimeout(terminar, 400);
+            }
+          });
+        });
+      },
+
+      // 🌱 REGAR PLANTAS — mantener presionado sobre cada planta hasta que florezca
+      plantas: (arena, terminar) => {
+        actualizarInstruccion('Mantén presionado en cada planta hasta que florezca 🌸');
+        const plantas = [
+          { x: 15, y: 50, prog: 0 },
+          { x: 45, y: 50, prog: 0 },
+          { x: 75, y: 50, prog: 0 },
+        ];
+        let totalProg = 0; const META = plantas.length;
+        actualizarBarraMJ(0);
+        plantas.forEach((pl, idx) => {
+          const el = document.createElement('div');
+          el.className = 'mj-planta marchita';
+          el.style.left = pl.x + '%';
+          el.style.top  = pl.y + '%';
+          el.style.transform = 'translate(-50%, -50%)';
+          el.textContent = '🌱';
+          el.dataset.idx = idx;
+          arena.appendChild(el);
+
+          let regando = false;
+          let intervaloGotas = null;
+          const inicio = (cx, cy) => {
+            if (pl.prog >= 100) return;
+            regando = true;
+            intervaloGotas = setInterval(() => {
+              pl.prog = Math.min(100, pl.prog + 6);
+              // Gota visual
+              const g = document.createElement('div');
+              g.className = 'mj-gota';
+              g.textContent = '💧';
+              const r = el.getBoundingClientRect();
+              const ar = arena.getBoundingClientRect();
+              g.style.left = (r.left - ar.left + Math.random() * 30 - 5) + 'px';
+              g.style.top  = (r.top  - ar.top - 20) + 'px';
+              arena.appendChild(g);
+              setTimeout(() => g.remove(), 700);
+              tocarTono(660 + Math.random() * 200, 0.05, 'sine', 0.04);
+              if (pl.prog >= 100) {
+                el.classList.remove('marchita');
+                el.classList.add('florecida');
+                el.textContent = '🌸';
+                clearInterval(intervaloGotas);
+                regando = false;
+                totalProg++;
+                actualizarBarraMJ(totalProg / META);
+                tocarTono(1047, 0.18);
+                if (totalProg === META) setTimeout(terminar, 400);
+              }
+            }, 120);
+          };
+          const fin = () => {
+            regando = false;
+            if (intervaloGotas) clearInterval(intervaloGotas);
+            intervaloGotas = null;
+          };
+          el.addEventListener('mousedown', e => { e.preventDefault(); inicio(e.clientX, e.clientY); });
+          document.addEventListener('mouseup', fin);
+          el.addEventListener('touchstart', e => { e.preventDefault(); inicio(); }, { passive: false });
+          document.addEventListener('touchend', fin);
+          el.addEventListener('touchcancel', fin);
+        });
+      },
+
+      // 🧹 BARRER LA CASA — arrastrar escoba por encima de 5 manchas
+      barrer: (arena, terminar) => {
+        actualizarInstruccion('Pasa la escoba sobre toda la suciedad 🧹');
+        // Crear manchas distribuidas
+        const manchas = [
+          { x: 15, y: 30 }, { x: 50, y: 25 }, { x: 80, y: 35 },
+          { x: 30, y: 65 }, { x: 70, y: 70 },
+        ];
+        let limpiadas = 0; const META = manchas.length;
+        actualizarBarraMJ(0);
+        manchas.forEach(m => {
+          const s = document.createElement('div');
+          s.className = 'mj-suciedad-pieza';
+          s.style.left = m.x + '%';
+          s.style.top  = m.y + '%';
+          s.dataset.limpio = '0';
+          arena.appendChild(s);
+        });
+        // Escoba arrastrable
+        const escoba = document.createElement('div');
+        escoba.className = 'mj-esponja';
+        escoba.textContent = '🧹';
+        escoba.style.left = '45%';
+        escoba.style.top  = '5%';
+        arena.appendChild(escoba);
+        // Detectar paso de la escoba sobre las manchas
+        let arrastrando = false;
+        const detectarLimpieza = () => {
+          const er = escoba.getBoundingClientRect();
+          const ex = er.left + er.width / 2;
+          const ey = er.top  + er.height / 2;
+          arena.querySelectorAll('.mj-suciedad-pieza').forEach(s => {
+            if (s.dataset.limpio === '1') return;
+            const sr = s.getBoundingClientRect();
+            const cx = sr.left + sr.width / 2;
+            const cy = sr.top  + sr.height / 2;
+            const dist = Math.hypot(ex - cx, ey - cy);
+            if (dist < 35) {
+              s.dataset.limpio = '1';
+              s.style.opacity = '0';
+              limpiadas++;
+              tocarTono(540 + limpiadas * 70, 0.1);
+              actualizarBarraMJ(limpiadas / META);
+              if (limpiadas === META) setTimeout(terminar, 400);
+            }
+          });
+        };
+        let offX = 0, offY = 0;
+        const inicio = (cx, cy) => {
+          arrastrando = true;
+          const r = escoba.getBoundingClientRect();
+          offX = cx - r.left; offY = cy - r.top;
+        };
+        const mover = (cx, cy) => {
+          if (!arrastrando) return;
+          const ar = arena.getBoundingClientRect();
+          let x = cx - ar.left - offX;
+          let y = cy - ar.top  - offY;
+          x = Math.max(-10, Math.min(x, ar.width  - 30));
+          y = Math.max(-10, Math.min(y, ar.height - 30));
+          escoba.style.left = x + 'px';
+          escoba.style.top  = y + 'px';
+          detectarLimpieza();
+        };
+        const fin = () => { arrastrando = false; };
+        escoba.addEventListener('mousedown', e => { e.preventDefault(); inicio(e.clientX, e.clientY); });
+        document.addEventListener('mousemove', e => mover(e.clientX, e.clientY));
+        document.addEventListener('mouseup', fin);
+        escoba.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0]; inicio(t.clientX, t.clientY); }, { passive: false });
+        document.addEventListener('touchmove', e => {
+          if (!arrastrando) return;
+          e.preventDefault(); const t = e.touches[0]; mover(t.clientX, t.clientY);
+        }, { passive: false });
+        document.addEventListener('touchend', fin);
+      },
+
+      // 🍽️ LAVAR PLATOS — tocar 3 platos varias veces para limpiarlos
+      platos: (arena, terminar) => {
+        actualizarInstruccion('Toca cada plato hasta que quede limpio ✨');
+        const platos = [
+          { x: 15, y: 30 }, { x: 50, y: 30 }, { x: 80, y: 30 },
+        ];
+        const TOQUES = 4;
+        let limpios = 0; const META = platos.length;
+        actualizarBarraMJ(0);
+        platos.forEach((p, i) => {
+          const pl = document.createElement('div');
+          pl.className = 'mj-plato';
+          pl.style.left = p.x + '%';
+          pl.style.top  = p.y + '%';
+          pl.style.transform = 'translate(-50%, -50%)';
+          pl.dataset.toques = TOQUES;
+          pl.innerHTML = `<div class="suciedad"></div><div class="num-toques">${TOQUES}</div>`;
+          arena.appendChild(pl);
+          const onTouch = (e) => {
+            e.preventDefault();
+            if (pl.classList.contains('limpio')) return;
+            let t = parseInt(pl.dataset.toques) - 1;
+            pl.dataset.toques = t;
+            pl.querySelector('.num-toques').textContent = t;
+            tocarTono(700 + t * 60, 0.08, 'sine', 0.08);
+            if (t <= 0) {
+              pl.classList.add('limpio');
+              pl.querySelector('.num-toques').textContent = '✓';
+              limpios++;
+              actualizarBarraMJ(limpios / META);
+              tocarTono(1047, 0.15);
+              if (limpios === META) setTimeout(terminar, 400);
+            }
+          };
+          pl.addEventListener('click', onTouch);
+          pl.addEventListener('touchstart', onTouch, { passive: false });
+        });
+      },
+
+      // 🐕 PASEAR AL PERRO — mover al niño y el perro lo sigue hasta tocar 3 banderines
+      perro: (arena, terminar) => {
+        actualizarInstruccion('Arrastra al niño 🚶 hacia los banderines. El perro lo seguirá. 🐕');
+        const banderines = [
+          { x: 25, y: 25 }, { x: 75, y: 50 }, { x: 30, y: 80 },
+        ];
+        let alcanzados = 0; const META = banderines.length;
+        actualizarBarraMJ(0);
+        banderines.forEach((b, i) => {
+          const f = document.createElement('div');
+          f.className = 'mj-bandera';
+          f.textContent = '🚩';
+          f.style.left = b.x + '%';
+          f.style.top  = b.y + '%';
+          f.style.transform = 'translate(-50%, -50%)';
+          f.dataset.idx = i;
+          arena.appendChild(f);
+        });
+        // Niño (controlable)
+        const nino = document.createElement('div');
+        nino.className = 'mj-personaje';
+        nino.textContent = '🚶';
+        nino.style.left = '50%';
+        nino.style.top  = '50%';
+        nino.style.transform = 'translate(-50%, -50%)';
+        arena.appendChild(nino);
+        // Perro (sigue al niño)
+        const perro = document.createElement('div');
+        perro.className = 'mj-perro';
+        perro.textContent = '🐕';
+        perro.style.left = '30%';
+        perro.style.top  = '60%';
+        perro.style.transform = 'translate(-50%, -50%)';
+        arena.appendChild(perro);
+        // El perro sigue al niño con retraso
+        const seguir = () => {
+          if (!arena.isConnected || minijuegoActivo !== 'perro') return;
+          const nr = nino.getBoundingClientRect();
+          const ar = arena.getBoundingClientRect();
+          const nx = nr.left - ar.left + nr.width / 2 - 20;
+          const ny = nr.top  - ar.top + nr.height / 2 + 10;
+          perro.style.left = nx + 'px';
+          perro.style.top  = ny + 'px';
+          // Detectar banderines tocados
+          arena.querySelectorAll('.mj-bandera').forEach(b => {
+            if (b.classList.contains('alcanzada')) return;
+            const br = b.getBoundingClientRect();
+            const bx = br.left + br.width / 2;
+            const by = br.top  + br.height / 2;
+            const cx = nr.left + nr.width / 2;
+            const cy = nr.top  + nr.height / 2;
+            if (Math.hypot(cx - bx, cy - by) < 40) {
+              b.classList.add('alcanzada');
+              alcanzados++;
+              tocarTono(660 + alcanzados * 110, 0.15);
+              actualizarBarraMJ(alcanzados / META);
+              if (alcanzados === META) setTimeout(terminar, 500);
+            }
+          });
+          requestAnimationFrame(seguir);
+        };
+        arrastrableEnArena(nino, arena, () => {});
+        requestAnimationFrame(seguir);
+      },
+
+      // 📚 HACER LA TAREA — quiz de 3 sumas
+      tarea: (arena, terminar) => {
+        actualizarInstruccion('Resuelve las operaciones para terminar la tarea');
+        const ops = [];
+        for (let i = 0; i < 3; i++) {
+          const a = Math.floor(Math.random() * 9) + 1;
+          const b = Math.floor(Math.random() * 9) + 1;
+          const esResta = i === 1; // que el del medio sea resta
+          let resp, texto;
+          if (esResta) {
+            const big = Math.max(a, b), small = Math.min(a, b);
+            resp = big - small; texto = `${big} − ${small}`;
+          } else {
+            resp = a + b; texto = `${a} + ${b}`;
+          }
+          ops.push({ texto, resp });
+        }
+        let idx = 0; const META = ops.length;
+        actualizarBarraMJ(0);
+        const cont = document.createElement('div');
+        cont.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;';
+        arena.appendChild(cont);
+        const render = () => {
+          cont.innerHTML = '';
+          const op = ops[idx];
+          if (!op) { terminar(); return; }
+          const preg = document.createElement('div');
+          preg.className = 'mj-pregunta-quiz';
+          preg.textContent = op.texto + ' = ?';
+          cont.appendChild(preg);
+          // 3 opciones: correcta + 2 distractores cercanos
+          const opciones = [op.resp];
+          while (opciones.length < 3) {
+            const d = op.resp + (Math.floor(Math.random() * 5) - 2);
+            if (d !== op.resp && d > 0 && !opciones.includes(d)) opciones.push(d);
+          }
+          opciones.sort(() => Math.random() - 0.5);
+          const fila = document.createElement('div');
+          fila.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;';
+          opciones.forEach(v => {
+            const b = document.createElement('button');
+            b.className = 'mj-boton-opcion';
+            b.style.minWidth = '70px';
+            b.textContent = v;
+            b.onclick = () => {
+              if (v === op.resp) {
+                b.classList.add('correcto');
+                tocarTono(880, 0.12);
+                idx++;
+                actualizarBarraMJ(idx / META);
+                if (idx >= META) setTimeout(terminar, 500);
+                else setTimeout(render, 600);
+              } else {
+                b.classList.add('incorrecto');
+                tocarTono(294, 0.18, 'triangle');
+                setTimeout(() => b.classList.remove('incorrecto'), 500);
+              }
+            };
+            fila.appendChild(b);
+          });
+          cont.appendChild(fila);
+        };
+        render();
+      },
+
+      // 🚗 LAVAR EL CARRO — arrastrar esponja para borrar suciedad sobre el carro
+      carro: (arena, terminar) => {
+        actualizarInstruccion('Arrastra la esponja por TODO el carro hasta limpiarlo 🚗✨');
+        // Carro (emoji grande de fondo)
+        const carro = document.createElement('div');
+        carro.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:140px;line-height:1;';
+        carro.textContent = '🚙';
+        arena.appendChild(carro);
+        // Suciedades cubriendo el carro
+        const sucios = [];
+        for (let y = 30; y < 75; y += 9) {
+          for (let x = 25; x < 78; x += 8) {
+            const s = document.createElement('div');
+            s.className = 'mj-suciedad-pieza';
+            s.style.left = x + '%';
+            s.style.top  = y + '%';
+            s.dataset.limpio = '0';
+            arena.appendChild(s);
+            sucios.push(s);
+          }
+        }
+        const META = sucios.length;
+        let limpios = 0;
+        actualizarBarraMJ(0);
+        // Esponja
+        const esponja = document.createElement('div');
+        esponja.className = 'mj-esponja';
+        esponja.textContent = '🧽';
+        esponja.style.left = '5%';
+        esponja.style.top  = '5%';
+        arena.appendChild(esponja);
+        let arrastrando = false, offX = 0, offY = 0;
+        const detectarLimpieza = () => {
+          const er = esponja.getBoundingClientRect();
+          const ex = er.left + er.width / 2;
+          const ey = er.top  + er.height / 2;
+          let ult = 0;
+          sucios.forEach(s => {
+            if (s.dataset.limpio === '1') return;
+            const sr = s.getBoundingClientRect();
+            const cx = sr.left + sr.width / 2;
+            const cy = sr.top  + sr.height / 2;
+            if (Math.hypot(ex - cx, ey - cy) < 30) {
+              s.dataset.limpio = '1';
+              s.style.opacity = '0';
+              limpios++;
+              ult = Date.now();
+            }
+          });
+          if (ult) {
+            tocarTono(540 + (limpios / META) * 400, 0.04, 'sine', 0.05);
+            actualizarBarraMJ(limpios / META);
+            if (limpios >= META) setTimeout(terminar, 400);
+          }
+        };
+        const inicio = (cx, cy) => {
+          arrastrando = true;
+          const r = esponja.getBoundingClientRect();
+          offX = cx - r.left; offY = cy - r.top;
+        };
+        const mover = (cx, cy) => {
+          if (!arrastrando) return;
+          const ar = arena.getBoundingClientRect();
+          let x = cx - ar.left - offX;
+          let y = cy - ar.top  - offY;
+          x = Math.max(-10, Math.min(x, ar.width  - 30));
+          y = Math.max(-10, Math.min(y, ar.height - 30));
+          esponja.style.left = x + 'px';
+          esponja.style.top  = y + 'px';
+          detectarLimpieza();
+        };
+        const fin = () => { arrastrando = false; };
+        esponja.addEventListener('mousedown', e => { e.preventDefault(); inicio(e.clientX, e.clientY); });
+        document.addEventListener('mousemove', e => mover(e.clientX, e.clientY));
+        document.addEventListener('mouseup', fin);
+        esponja.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0]; inicio(t.clientX, t.clientY); }, { passive: false });
+        document.addEventListener('touchmove', e => {
+          if (!arrastrando) return;
+          e.preventDefault(); const t = e.touches[0]; mover(t.clientX, t.clientY);
+        }, { passive: false });
+        document.addEventListener('touchend', fin);
+      },
+
+      // ✏️ SACAR BUENAS NOTAS — memoria: aparecen 3 emojis, hay que tocar uno específico después
+      notas: (arena, terminar) => {
+        actualizarInstruccion('Memoriza el orden de los símbolos 📝');
+        const total = 4;
+        const opciones = ['🟥','🟦','🟩','🟨','🟪','🟧'];
+        // Elegir 3 al azar
+        const elegidos = [...opciones].sort(() => Math.random() - 0.5).slice(0, 3);
+        const secuencia = []; // posiciones
+        for (let i = 0; i < total; i++) secuencia.push(elegidos[Math.floor(Math.random() * elegidos.length)]);
+
+        let mostrarIdx = 0;
+        let usuarioIdx = 0;
+        actualizarBarraMJ(0);
+
+        const cont = document.createElement('div');
+        cont.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;';
+        arena.appendChild(cont);
+
+        const mostrarSecuencia = () => {
+          actualizarInstruccion('Mira bien… ¡memoriza!');
+          cont.innerHTML = '';
+          const display = document.createElement('div');
+          display.style.cssText = 'font-size:90px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center;';
+          cont.appendChild(display);
+          const mostrarUna = () => {
+            if (mostrarIdx >= total) {
+              setTimeout(empezarRespuesta, 400);
+              return;
+            }
+            display.textContent = secuencia[mostrarIdx];
+            display.animate(
+              [{ transform: 'scale(0.5)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }],
+              { duration: 600, easing: 'ease-out' }
+            );
+            tocarTono(523 + mostrarIdx * 100, 0.18);
+            mostrarIdx++;
+            setTimeout(mostrarUna, 750);
+          };
+          mostrarUna();
+        };
+
+        const empezarRespuesta = () => {
+          actualizarInstruccion(`¿Cuál era el #${usuarioIdx + 1}? Tócalo.`);
+          cont.innerHTML = '';
+          const filaInd = document.createElement('div');
+          filaInd.style.cssText = 'font-size:32px;text-align:center;font-weight:800;';
+          filaInd.textContent = `Pista ${usuarioIdx + 1} / ${total}`;
+          cont.appendChild(filaInd);
+          const fila = document.createElement('div');
+          fila.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;justify-content:center;';
+          elegidos.forEach(v => {
+            const b = document.createElement('button');
+            b.className = 'mj-boton-opcion';
+            b.style.fontSize = '36px';
+            b.style.minWidth = '64px';
+            b.style.padding = '12px 18px';
+            b.textContent = v;
+            b.onclick = () => {
+              if (v === secuencia[usuarioIdx]) {
+                b.classList.add('correcto');
+                tocarTono(880 + usuarioIdx * 80, 0.13);
+                usuarioIdx++;
+                actualizarBarraMJ(usuarioIdx / total);
+                if (usuarioIdx >= total) setTimeout(terminar, 500);
+                else setTimeout(empezarRespuesta, 500);
+              } else {
+                b.classList.add('incorrecto');
+                tocarTono(247, 0.2, 'triangle');
+                actualizarInstruccion('¡Casi! Inténtalo otra vez 💪');
+                setTimeout(() => b.classList.remove('incorrecto'), 500);
+              }
+            };
+            fila.appendChild(b);
+          });
+          cont.appendChild(fila);
+        };
+
+        mostrarSecuencia();
+      },
+
+    };
+
+    function iniciarTrabajito(tb, card) {
+      // Evitar doble-click
+      if (card.classList.contains('trabajando') ||
+          card.classList.contains('terminado')) return;
+      if (estado.trabajitosEnProceso.has(tb.id)) return;
+
+      estado.trabajitosEnProceso.add(tb.id);
+      card.classList.add('trabajando');
+      sonidoTrabajando();
+
+      // Abrir el mini-juego correspondiente. Cuando termina con éxito,
+      // llamamos a completarTrabajito. Si el usuario cancela, lo liberamos.
+      abrirMiniJuego(tb, () => completarTrabajito(tb, card),
+                          () => cancelarTrabajito(tb, card));
+    }
+
+    function cancelarTrabajito(tb, card) {
+      estado.trabajitosEnProceso.delete(tb.id);
+      card.classList.remove('trabajando');
+    }
+
+    function completarTrabajito(tb, card) {
+      estado.trabajitosEnProceso.delete(tb.id);
+      card.classList.remove('trabajando');
+      card.classList.add('terminado');
+      const fill = card.querySelector('.trabajito-barra-fill');
+      if (fill) fill.style.width = '0%';
+
+      estado.trabajitosCompletados++;
+      sumarPuntos(2);
+      sonidoTrabajitoFin();
+      mostrarBurbujaTrabajo(card, `¡+$${tb.valorTotal}! 🎉`);
+
+      // Entregamos las piezas que correspondan, escalonadas
+      tb.pago.forEach((denom, idx) => {
+        setTimeout(() => {
+          const d = denominaciones[denom];
+          const ancho = (d.tipo === 'billete') ? 78 : 60;
+          const alto  = (d.tipo === 'billete') ? 46 : 60;
+          const pos = buscarPosicionEnPanel(ancho, alto);
+          const pieza = crearPieza(denom, pos.x, pos.y);
+          pieza.animate(
+            [
+              { transform: 'translateY(-30px) scale(0.6) rotate(-10deg)', opacity: 0 },
+              { transform: 'translateY(0) scale(1) rotate(0)',  opacity: 1 }
+            ],
+            { duration: 380, easing: 'cubic-bezier(.5,1.6,.5,1)' }
+          );
+        }, idx * 140);
+      });
+
+      if (estado.trabajitosCompletados === 1) desbloquear('primer-trabajito');
+      verificarLogrosTrabajitos();
+
+      // COOLDOWN — el trabajito se "recarga" tras un tiempo para que el
+      // niño pueda repetirlo. Trabajitos que pagan más tienen cooldown más largo.
+      const cooldown = 1500 + tb.valorTotal * 120; // entre ~1.6s ($1) y ~4s ($20)
+      mostrarCooldownTrabajito(card, cooldown);
+      setTimeout(() => {
+        card.classList.remove('terminado');
+        // Restaurar la barra para próximo uso
+        if (fill) fill.style.width = '0%';
+      }, cooldown);
+    }
+
+    // Muestra un overlay de "recargando..." en el card del trabajito mientras
+    // está en cooldown.
+    function mostrarCooldownTrabajito(card, ms) {
+      // Reusamos la barra interna como indicador de "recarga" pero en sentido inverso
+      const fill = card.querySelector('.trabajito-barra-fill');
+      if (!fill) return;
+      const barra = card.querySelector('.trabajito-barra');
+      if (barra) barra.style.display = 'block';
+      fill.style.background = 'linear-gradient(90deg, var(--secundario), var(--apoyo))';
+      fill.style.width = '100%';
+      const inicio = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - inicio) / ms);
+        fill.style.width = ((1 - t) * 100) + '%';
+        if (t < 1 && card.classList.contains('terminado')) {
+          requestAnimationFrame(tick);
+        } else {
+          if (barra) barra.style.display = '';
+          fill.style.background = '';
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function verificarLogrosTrabajitos() {
+      // Logro "trabajador": hizo al menos 1 vez cada trabajito disponible.
+      // Como ahora se pueden repetir, lo mantenemos basado en trabajitosCompletados.
+      const cfg = niveles[estado.nivel - 1];
+      const disponibles = cfg.trabajitosDisponibles || trabajitos.map(t => t.id);
+      if (estado.trabajitosCompletados >= disponibles.length) desbloquear('trabajador');
+    }
+
+    function mostrarBurbujaTrabajo(refElem, texto) {
+      const r = refElem.getBoundingClientRect();
+      const b = document.createElement('div');
+      b.className = 'burbuja bonus';
+      b.textContent = texto;
+      b.style.position = 'fixed';
+      b.style.left = (r.left + r.width / 2) + 'px';
+      b.style.top  = (r.top + 10) + 'px';
+      b.style.zIndex = 80;
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 2300);
+    }
+
+    let alcancias = [];
+    let tiendaElem = null;
+
+
+    function construirDestinos() {
+      const cont = document.getElementById('destinos');
+      cont.innerHTML = '';
+      cont.className = 'destinos';
+      alcancias = [];
+      tiendaElem = null;
+
+      const cfg = niveles[estado.nivel - 1];
+
+      if (cfg.multi) {
+        cont.classList.add('multi');
+        const colores = [
+          { c1: '#FF8FB5', c2: '#E96A92', letra: 'A' },
+          { c1: '#7BC9F0', c2: '#3A8FC0', letra: 'B' },
+          { c1: '#A78BFA', c2: '#7C3AED', letra: 'C' },
+        ];
+        for (const { c1, c2, letra } of colores) {
+          const card = document.createElement('div');
+          card.className = 'destino-card compacto';
+          const w = document.createElement('div');
+          w.className = 'alcancia-wrapper compacta';
+          w.dataset.key = letra.toLowerCase();
+          w.innerHTML = svgAlcancia(c1, c2);
+          const et = document.createElement('div');
+          et.className = 'alcancia-etiqueta';
+          et.textContent = letra;
+          card.appendChild(w);
+          card.appendChild(et);
+          const c = document.createElement('div');
+          c.className = 'contador-alcancia compacto';
+          c.innerHTML = `🏦 <span class="num" data-cnt="${letra.toLowerCase()}">0</span>`;
+          card.appendChild(c);
+          cont.appendChild(card);
+          alcancias.push({ wrapper: w, contador: c.querySelector('.num'), key: letra.toLowerCase() });
+        }
+      } else if (cfg.tieneTienda) {
+        cont.classList.add('con-tienda');
+        const cardA = document.createElement('div');
+        cardA.className = 'destino-card';
+        const w = document.createElement('div');
+        w.className = 'alcancia-wrapper objetivo';
+        w.dataset.key = 'principal';
+        w.innerHTML = svgAlcancia('#FF8FB5', '#E96A92');
+        const arbol = document.createElement('div');
+        arbol.className = 'arbol-wrapper';
+        arbol.id = 'arbol-wrapper';
+        cardA.appendChild(arbol);
+        cardA.appendChild(w);
+        const c = document.createElement('div');
+        c.className = 'contador-alcancia';
+        c.innerHTML = `🏦 <span class="num" id="contador-ahorrado">$0</span>`;
+        cardA.appendChild(c);
+        cont.appendChild(cardA);
+        alcancias.push({ wrapper: w, contador: c.querySelector('.num'), key: 'principal' });
+
+        const cardB = document.createElement('div');
+        cardB.className = 'destino-card';
+        const t = document.createElement('div');
+        t.className = 'tienda-wrapper';
+        t.dataset.key = 'tienda';
+        t.innerHTML = svgTienda();
+        cardB.appendChild(t);
+        const l = document.createElement('div');
+        l.className = 'tienda-label';
+        l.innerHTML = `🍭 Gastado: <span id="contador-gastado">0</span>`;
+        cardB.appendChild(l);
+        cont.appendChild(cardB);
+        tiendaElem = t;
+      } else {
+        const card = document.createElement('div');
+        card.className = 'destino-card';
+        const w = document.createElement('div');
+        w.className = 'alcancia-wrapper objetivo';
+        w.dataset.key = 'principal';
+        w.innerHTML = svgAlcancia('#FF8FB5', '#E96A92');
+        const arbol = document.createElement('div');
+        arbol.className = 'arbol-wrapper';
+        arbol.id = 'arbol-wrapper';
+        card.appendChild(arbol);
+        card.appendChild(w);
+        const c = document.createElement('div');
+        c.className = 'contador-alcancia';
+        c.innerHTML = `🏦 <span class="num" id="contador-ahorrado">$0</span>`;
+        card.appendChild(c);
+        cont.appendChild(card);
+        alcancias.push({ wrapper: w, contador: c.querySelector('.num'), key: 'principal' });
+      }
+    }
+
+    function dibujarArbol() {
+      const wrap = document.getElementById('arbol-wrapper');
+      if (!wrap) return;
+      if (estado.nivel === 1) { wrap.innerHTML = ''; return; }
+
+      const total = estado.dineroAhorrado;
+      const frutas = Math.min(estado.bonusRecibidos * (niveles[estado.nivel - 1].bonusCantidad || 1), 8);
+      const alturaTronco = Math.min(40 + total * 1.5, 110);
+      const copaR = Math.min(30 + total * 0.9, 60);
+      const copaCY = 160 - alturaTronco;
+
+      let frutasSvg = '';
+      const pos = [[-26,-8],[24,-14],[0,-32],[-14,-42],[18,-36],[-26,-26],[28,-30],[6,-50]];
+      for (let i = 0; i < frutas; i++) {
+        const [dx, dy] = pos[i];
+        frutasSvg += `
+          <g class="fruta-pop" transform="translate(${110 + dx}, ${copaCY + dy})">
+            <circle r="8" fill="#FF6B6B" stroke="#2D3142" stroke-width="2.5"/>
+            <text y="3" text-anchor="middle" font-size="10" font-weight="900" fill="white">$</text>
+          </g>`;
+      }
+      wrap.innerHTML = `
+        <svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="100" y="${160 - alturaTronco}" width="18" height="${alturaTronco}" fill="#8B5A2B" stroke="#2D3142" stroke-width="3" rx="3"/>
+          <circle cx="110" cy="${copaCY}" r="${copaR}" fill="#7BC95C" stroke="#2D3142" stroke-width="3"/>
+          <circle cx="${110-copaR*0.55}" cy="${copaCY+5}" r="${copaR*0.6}" fill="#7BC95C" stroke="#2D3142" stroke-width="3"/>
+          <circle cx="${110+copaR*0.55}" cy="${copaCY+5}" r="${copaR*0.6}" fill="#7BC95C" stroke="#2D3142" stroke-width="3"/>
+          <ellipse cx="${110-copaR*0.3}" cy="${copaCY-copaR*0.4}" rx="${copaR*0.25}" ry="${copaR*0.12}" fill="rgba(255,255,255,0.35)"/>
+          ${frutasSvg}
+        </svg>`;
+      if (estado.bonusRecibidos >= 1 && estado.nivel >= 2) desbloquear('arbol-florece');
+    }
+
+    const zonaMonedas = document.getElementById('zona-monedas');
+
+    // Crea una pieza de dinero (moneda o billete) según la denominación.
+    // denom: 'm1','m5','b10','b20','b50','bonus'
+    function crearPieza(denom, x, y) {
+      const d = denominaciones[denom];
+      const tipoVisual = (denom === 'bonus') ? 'moneda' : d.tipo;
+      const m = document.createElement('div');
+      if (tipoVisual === 'billete') {
+        m.className = 'billete brillo ' + denom;
+        m.innerHTML = svgBillete(denom);
+      } else {
+        m.className = 'moneda brillo';
+        m.innerHTML = svgMoneda(denom);
+      }
+      m.style.left = x + 'px';
+      m.style.top  = y + 'px';
+      m.dataset.denom = denom;
+      m.dataset.valor = (denom === 'bonus') ? '0' : d.valor;
+      zonaMonedas.appendChild(m);
+      hacerArrastrable(m);
+      estado.monedasDisponibles++;
+      estado.dineroEnPanel += (denom === 'bonus') ? 0 : d.valor;
+      return m;
+    }
+
+    // Compatibilidad hacia atrás (se usa en algunas partes antiguas)
+    function crearMoneda(x, y) { return crearPieza('m1', x, y); }
+
+    // Encuentra una posición libre en la zona izquierda para soltar una pieza nueva.
+    function buscarPosicionEnPanel(anchoPieza, altoPieza) {
+      const zona = zonaMonedas.getBoundingClientRect();
+      const W = zona.width  || 300;
+      const H = zona.height || 300;
+      const margenX = 8, margenY = 8;
+      // Intentamos hasta 30 veces una posición sin solapar
+      for (let intento = 0; intento < 30; intento++) {
+        const x = margenX + Math.random() * Math.max(0, W - anchoPieza - margenX*2);
+        const y = margenY + Math.random() * Math.max(0, H - altoPieza - margenY*2);
+        let libre = true;
+        for (const otro of zonaMonedas.querySelectorAll('.moneda, .billete')) {
+          const ox = parseFloat(otro.style.left) || 0;
+          const oy = parseFloat(otro.style.top)  || 0;
+          const ow = otro.offsetWidth, oh = otro.offsetHeight;
+          if (Math.abs(x - ox) < (anchoPieza + ow) / 2 - 6 &&
+              Math.abs(y - oy) < (altoPieza  + oh) / 2 - 6) {
+            libre = false; break;
+          }
+        }
+        if (libre) return { x, y };
+      }
+      // Si no encontramos, devolvemos posición aleatoria
+      const x = margenX + Math.random() * Math.max(0, W - anchoPieza - margenX*2);
+      const y = margenY + Math.random() * Math.max(0, H - altoPieza - margenY*2);
+      return { x, y };
+    }
+
+    function hacerArrastrable(elem) {
+      let offX = 0, offY = 0, arrastrando = false;
+
+      const inicio = (cx, cy) => {
+        if (elem.classList.contains('desaparece') || elem.classList.contains('volando')) return;
+        arrastrando = true;
+        elem.classList.add('arrastrando');
+        elem.classList.remove('brillo');
+        const r = elem.getBoundingClientRect();
+        offX = cx - r.left;
+        offY = cy - r.top;
+        document.body.appendChild(elem);
+        elem.style.position = 'fixed';
+        elem.style.left = (cx - offX) + 'px';
+        elem.style.top  = (cy - offY) + 'px';
+      };
+
+      const mover = (cx, cy) => {
+        if (!arrastrando) return;
+        elem.style.left = (cx - offX) + 'px';
+        elem.style.top  = (cy - offY) + 'px';
+        const destino = destinoBajoPunto(cx, cy);
+        alcancias.forEach(a => a.wrapper.style.filter = '');
+        if (tiendaElem) tiendaElem.style.filter = '';
+        if (destino) {
+          if (destino.tipo === 'alcancia') destino.elem.style.filter = 'drop-shadow(0 0 14px #FFD93D)';
+          else if (destino.tipo === 'tienda') destino.elem.style.filter = 'drop-shadow(0 0 14px #C084FC)';
+        }
+      };
+
+      const soltar = (cx, cy) => {
+        if (!arrastrando) return;
+        arrastrando = false;
+        elem.classList.remove('arrastrando');
+        alcancias.forEach(a => a.wrapper.style.filter = '');
+        if (tiendaElem) tiendaElem.style.filter = '';
+
+        const destino = destinoBajoPunto(cx, cy);
+        const valorPieza = parseFloat(elem.dataset.valor) || 1;
+        const denomPieza = elem.dataset.denom || 'm1';
+
+        if (destino && destino.tipo === 'alcancia') {
+          const r = destino.elem.getBoundingClientRect();
+          elem.classList.add('volando');
+          elem.style.left = (r.left + r.width / 2 - 30) + 'px';
+          elem.style.top  = (r.top + 25) + 'px';
+          elem.style.transform = 'scale(0.6)';
+          setTimeout(() => {
+            elem.classList.add('desaparece');
+            setTimeout(() => elem.remove(), 400);
+            estado.dineroEnPanel = Math.max(0, estado.dineroEnPanel - valorPieza);
+            registrarAhorro(destino.key, destino.elem, valorPieza, denomPieza);
+          }, 500);
+        } else if (destino && destino.tipo === 'tienda') {
+          const r = destino.elem.getBoundingClientRect();
+          elem.classList.add('volando');
+          elem.style.left = (r.left + r.width / 2 - 30) + 'px';
+          elem.style.top  = (r.top + r.height / 2 - 30) + 'px';
+          elem.style.transform = 'scale(0.4) rotate(180deg)';
+          setTimeout(() => {
+            elem.classList.add('desaparece');
+            setTimeout(() => elem.remove(), 400);
+            estado.dineroEnPanel = Math.max(0, estado.dineroEnPanel - valorPieza);
+            registrarGasto(valorPieza);
+          }, 500);
+        } else {
+          elem.classList.add('brillo');
+          zonaMonedas.appendChild(elem);
+          elem.style.position = 'absolute';
+          const zr = zonaMonedas.getBoundingClientRect();
+          const piezaW = elem.offsetWidth, piezaH = elem.offsetHeight;
+          let lx = cx - zr.left - offX;
+          let ly = cy - zr.top  - offY;
+          lx = Math.max(0, Math.min(lx, zr.width  - piezaW));
+          ly = Math.max(0, Math.min(ly, zr.height - piezaH));
+          elem.style.left = lx + 'px';
+          elem.style.top  = ly + 'px';
+        }
+      };
+
+      elem.addEventListener('mousedown', e => { e.preventDefault(); inicio(e.clientX, e.clientY); });
+      document.addEventListener('mousemove', e => mover(e.clientX, e.clientY));
+      document.addEventListener('mouseup',   e => soltar(e.clientX, e.clientY));
+
+      elem.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const t = e.touches[0]; inicio(t.clientX, t.clientY);
+      }, { passive: false });
+      document.addEventListener('touchmove', e => {
+        if (!arrastrando) return;
+        e.preventDefault();
+        const t = e.touches[0]; mover(t.clientX, t.clientY);
+      }, { passive: false });
+      document.addEventListener('touchend', e => {
+        if (!arrastrando) return;
+        const t = (e.changedTouches && e.changedTouches[0]) || { clientX: 0, clientY: 0 };
+        soltar(t.clientX, t.clientY);
+      });
+    }
+
+    function destinoBajoPunto(x, y) {
+      // Margen más generoso en móviles para que sea más fácil acertar con el dedo.
+      const esMovil = window.innerWidth <= 760 || 'ontouchstart' in window;
+      const margen = esMovil ? 45 : 25;
+      for (const a of alcancias) {
+        const r = a.wrapper.getBoundingClientRect();
+        if (x >= r.left - margen && x <= r.right + margen &&
+            y >= r.top  - margen && y <= r.bottom + margen) {
+          return { tipo: 'alcancia', elem: a.wrapper, key: a.key };
+        }
+      }
+      if (tiendaElem) {
+        const r = tiendaElem.getBoundingClientRect();
+        if (x >= r.left - margen && x <= r.right + margen &&
+            y >= r.top  - margen && y <= r.bottom + margen) {
+          return { tipo: 'tienda', elem: tiendaElem };
+        }
+      }
+      return null;
+    }
+
+    function registrarAhorro(key, wrapperElem, valor, denom) {
+      const cfg = niveles[estado.nivel - 1];
+      estado.dineroAhorrado += valor;
+      estado.dineroMetidoNivel += valor;
+      estado.dineroParaSiguienteBonus += valor;
+      sumarPuntos(valor);
+      sonidoMoneda();
+
+      wrapperElem.classList.remove('recibe');
+      void wrapperElem.offsetWidth;
+      wrapperElem.classList.add('recibe');
+
+      if (cfg.multi) {
+        estado.ahorradoPorAlcancia[key] += valor;
+        const cntEl = document.querySelector(`[data-cnt="${key}"]`);
+        if (cntEl) cntEl.textContent = '$' + estado.ahorradoPorAlcancia[key];
+      } else {
+        const cntEl = document.getElementById('contador-ahorrado');
+        if (cntEl) cntEl.textContent = '$' + estado.dineroMetidoNivel;
+      }
+
+      actualizarBarra();
+      actualizarMeta();
+      dibujarArbol();
+      mostrarBurbuja(wrapperElem, `+$${valor} 💰`);
+
+      if (estado.dineroAhorrado >= 1) desbloquear('primer-ahorro');
+      if (estado.dineroMetidoNivel >= 15 && estado.dineroGastado === 0) desbloquear('paciente');
+
+      // Bonus: cuando se acumula bonusCada en valor, se entrega bonus
+      while (estado.dineroParaSiguienteBonus >= cfg.bonusCada) {
+        estado.dineroParaSiguienteBonus -= cfg.bonusCada;
+        estado.bonusRecibidos++;
+        const cantBonus = cfg.bonusCantidad;
+        setTimeout(() => entregarBonus(wrapperElem, key, cantBonus), 500);
+      }
+
+      // ¿Completó la meta del nivel?
+      const totalNivel = cfg.multi
+        ? Object.values(estado.ahorradoPorAlcancia).reduce((a,b)=>a+b,0)
+        : estado.dineroMetidoNivel;
+
+      if (totalNivel >= cfg.valorObjetivo) {
+        if (cfg.multi) {
+          const todas = Object.values(estado.ahorradoPorAlcancia).every(v => v >= 1);
+          if (todas) setTimeout(() => pasarNivel(), 1400);
+        } else {
+          // Marcar meta como completada visualmente
+          const banner = document.getElementById('meta-banner');
+          if (banner) banner.classList.add('completada');
+          desbloquear('meta-cumplida');
+          setTimeout(() => pasarNivel(), 1400);
+        }
+      }
+    }
+
+    function registrarGasto(valor) {
+      estado.dineroGastado += valor;
+      sonidoGasto();
+      const cnt = document.getElementById('contador-gastado');
+      if (cnt) cnt.textContent = '$' + estado.dineroGastado;
+      if (tiendaElem) {
+        tiendaElem.classList.remove('lleno');
+        void tiendaElem.offsetWidth;
+        tiendaElem.classList.add('lleno');
+        mostrarBurbuja(tiendaElem, `−$${valor} gastado 🍭`, false, true);
+      }
+    }
+
+    function actualizarBarra() {
+      const cfg = niveles[estado.nivel - 1];
+      const pct = (estado.dineroParaSiguienteBonus / cfg.bonusCada) * 100;
+      document.getElementById('barra-fill').style.width = Math.min(100, pct) + '%';
+      const faltan = cfg.bonusCada - estado.dineroParaSiguienteBonus;
+      const bonusLabel = cfg.bonusCantidad === 2 ? '🎁🎁 $2' : `🎁 $${cfg.bonusCantidad}`;
+      const txt = faltan <= 0
+        ? `¡Bonus listo! ${bonusLabel}`
+        : `$${estado.dineroParaSiguienteBonus} / $${cfg.bonusCada} para el ${bonusLabel}`;
+      document.getElementById('barra-texto').textContent = txt;
+    }
+
+    function actualizarMeta() {
+      const cfg = niveles[estado.nivel - 1];
+      const total = cfg.multi
+        ? Object.values(estado.ahorradoPorAlcancia).reduce((a,b)=>a+b,0)
+        : estado.dineroMetidoNivel;
+      const el = document.getElementById('meta-pct');
+      if (el) el.textContent = `$${Math.min(total, cfg.valorObjetivo)} / $${cfg.valorObjetivo}`;
+    }
+
+    function entregarBonus(wrapperElem, key, cantidad) {
+      const r = wrapperElem.getBoundingClientRect();
+      const esc = document.querySelector('.escenario').getBoundingClientRect();
+      const cx = r.left + r.width / 2 - esc.left - 39;
+      const cy = r.top - esc.top - 25;
+
+      const cartel = document.createElement('div');
+      cartel.className = 'cartel-bonus';
+      cartel.textContent = cantidad === 2 ? '🎁🎁 ¡+$2 de regalo!' : `🎁 ¡+$${cantidad} de regalo!`;
+      document.querySelector('.escenario').appendChild(cartel);
+      setTimeout(() => cartel.remove(), 1800);
+
+      lanzarConfeti(r.left + r.width / 2 - esc.left, r.top - esc.top + 40);
+      sonidoBonus();
+
+      // Una moneda bonus por unidad de dinero
+      for (let i = 0; i < cantidad; i++) {
+        setTimeout(() => crearMonedaBonusAnimada(cx + (i * 30 - 15), cy, wrapperElem, key), i * 200);
+      }
+
+      if (estado.bonusRecibidos === 1) desbloquear('primer-bonus');
+      if (estado.bonusRecibidos >= 3) desbloquear('inversor');
+      if (cantidad === 2) desbloquear('bonus-doble');
+    }
+
+    function crearMonedaBonusAnimada(cx, cy, wrapperElem, key) {
+      const esc = document.querySelector('.escenario');
+      const moneda = document.createElement('div');
+      moneda.className = 'moneda-bonus';
+      moneda.innerHTML = svgMoneda('bonus');
+      moneda.style.left = cx + 'px';
+      moneda.style.top  = cy + 'px';
+      esc.appendChild(moneda);
+      setTimeout(() => {
+        moneda.style.transition = 'all 0.6s cubic-bezier(.5,1.4,.5,1)';
+        moneda.style.transform = 'scale(0.4)';
+        moneda.style.opacity = '0';
+        setTimeout(() => {
+          moneda.remove();
+          // Cada moneda bonus vale $1
+          const valorBonus = 1;
+          estado.dineroAhorrado += valorBonus;
+          estado.dineroMetidoNivel += valorBonus;
+          sumarPuntos(5);
+
+          const cfg = niveles[estado.nivel - 1];
+          if (cfg.multi) {
+            estado.ahorradoPorAlcancia[key] += valorBonus;
+            const cntEl = document.querySelector(`[data-cnt="${key}"]`);
+            if (cntEl) cntEl.textContent = '$' + estado.ahorradoPorAlcancia[key];
+          } else {
+            const cntEl = document.getElementById('contador-ahorrado');
+            if (cntEl) cntEl.textContent = '$' + estado.dineroMetidoNivel;
+          }
+
+          if (cfg.bonusGeneraBonus) {
+            estado.dineroParaSiguienteBonus += valorBonus;
+            actualizarBarra();
+            desbloquear('magia-compuesta');
+            if (estado.dineroParaSiguienteBonus >= cfg.bonusCada) {
+              estado.dineroParaSiguienteBonus -= cfg.bonusCada;
+              estado.bonusRecibidos++;
+              setTimeout(() => entregarBonus(wrapperElem, key, cfg.bonusCantidad), 600);
+            }
+          }
+
+          actualizarMeta();
+          dibujarArbol();
+          wrapperElem.classList.remove('recibe');
+          void wrapperElem.offsetWidth;
+          wrapperElem.classList.add('recibe');
+
+          // Verificar si la meta del nivel ya se cumplió (incluyendo bonus)
+          const totalNivel = cfg.multi
+            ? Object.values(estado.ahorradoPorAlcancia).reduce((a,b)=>a+b,0)
+            : estado.dineroMetidoNivel;
+          if (totalNivel >= cfg.valorObjetivo) {
+            if (cfg.multi) {
+              const todas = Object.values(estado.ahorradoPorAlcancia).every(v => v >= 1);
+              if (todas) setTimeout(() => pasarNivel(), 1000);
+            } else {
+              const banner = document.getElementById('meta-banner');
+              if (banner) banner.classList.add('completada');
+              desbloquear('meta-cumplida');
+              setTimeout(() => pasarNivel(), 1000);
+            }
+          }
+        }, 600);
+      }, 1300);
+    }
+
+    function lanzarConfeti(x, y) {
+      const colores = ['#FF6B6B','#4ECDC4','#FFD93D','#95E1D3','#FF8FB5','#A78BFA'];
+      const esc = document.querySelector('.escenario');
+      for (let i = 0; i < 18; i++) {
+        const c = document.createElement('div');
+        c.className = 'confeti';
+        c.style.background = colores[i % colores.length];
+        c.style.left = (x + (Math.random() - 0.5) * 80) + 'px';
+        c.style.top  = (y + (Math.random() - 0.5) * 20) + 'px';
+        c.style.animationDelay = (Math.random() * 0.2) + 's';
+        c.style.transform = `rotate(${Math.random() * 360}deg)`;
+        esc.appendChild(c);
+        setTimeout(() => c.remove(), 2100);
+      }
+    }
+
+    function mostrarBurbuja(refElem, texto, esBonus = false, esPerdida = false) {
+      const r = refElem.getBoundingClientRect();
+      const esc = document.querySelector('.escenario').getBoundingClientRect();
+      const b = document.createElement('div');
+      b.className = 'burbuja' + (esBonus ? ' bonus' : '') + (esPerdida ? ' perdida' : '');
+      b.textContent = texto;
+      b.style.left = (r.left + r.width / 2 - esc.left) + 'px';
+      b.style.top  = (r.top  - esc.top + 10) + 'px';
+      document.querySelector('.escenario').appendChild(b);
+      setTimeout(() => b.remove(), 2300);
+    }
+
+    function pasarNivel() {
+      const estrellas = calcularEstrellas();
+      estado.estrellasPorNivel[estado.nivel] = estrellas;
+
+      const cfg = niveles[estado.nivel - 1];
+      if (cfg.tieneTienda && estado.dineroGastado === 0) desbloquear('resiste-tienda');
+      if (cfg.multi) {
+        const todas = Object.values(estado.ahorradoPorAlcancia).every(v => v >= 5);
+        if (todas) desbloquear('jardinero');
+      }
+      if (estado.nivel === niveles.length) desbloquear('maestro-ahorro');
+
+      // PRIMERO la pregunta, DESPUÉS el resultado con estrellas
+      mostrarPregunta(cfg, () => mostrarPantallaResultado(estrellas));
+    }
+
+    function calcularEstrellas() {
+      const cfg = niveles[estado.nivel - 1];
+      // 3 estrellas: completó sin gastar nada + recibió todos los bonus
+      // 2: le faltó algún bonus o gastó algo
+      // 1: completó como sea
+      const bonusEsperados = Math.floor(cfg.valorObjetivo / cfg.bonusCada);
+      const sinGastar = estado.dineroGastado === 0;
+      if (estado.bonusRecibidos >= bonusEsperados && sinGastar) return 3;
+      if (estado.bonusRecibidos >= Math.max(1, bonusEsperados - 1)) return 2;
+      return 1;
+    }
+
+    function mostrarPantallaResultado(numEstrellas) {
+      const items = document.querySelectorAll('#estrellas-resultado .estrella');
+      items.forEach((s, i) => {
+        s.classList.remove('aparecer', 'vacia');
+        if (i >= numEstrellas) s.classList.add('vacia');
+        setTimeout(() => s.classList.add('aparecer'), 300 * (i + 1));
+      });
+      const mensajes = {
+        1: `¡Lo lograste, ${estado.nombreJugador}! Sigue practicando 💪`,
+        2: `¡Muy bien, ${estado.nombreJugador}! Tu dinero ya está creciendo 👏`,
+        3: `¡Increíble, ${estado.nombreJugador}! Eres un experto del ahorro 🌟`
+      };
+      document.getElementById('mensaje-resultado').textContent = mensajes[numEstrellas];
+      document.getElementById('lema-resultado').textContent = niveles[estado.nivel - 1].lema;
+
+      const btn = document.getElementById('btn-siguiente');
+      if (estado.nivel === niveles.length) {
+        btn.textContent = 'Ver el final 🌳';
+        btn.onclick = () => {
+          cerrarModal('modal-fin-nivel');
+          prepararTarjetaFinal();
+          abrirModal('modal-final');
+        };
+      } else {
+        btn.textContent = 'Siguiente nivel ➡️';
+        btn.onclick = siguienteNivel;
+      }
+      abrirModal('modal-fin-nivel');
+    }
+
+    function siguienteNivel() {
+      cerrarModal('modal-fin-nivel');
+      if (estado.nivel < niveles.length) {
+        estado.nivel++;
+        document.getElementById('nivel-actual').textContent = estado.nivel;
+        const cfg = niveles[estado.nivel - 1];
+        document.getElementById('mision-texto').textContent = cfg.mision;
+        prepararNivel();
+        // Mostrar el CONCEPTO del nuevo nivel
+        mostrarConcepto(cfg);
+      }
+    }
+
+    function prepararNivel() {
+      // Resetear contadores por nivel
+      estado.dineroMetidoNivel = 0;
+      estado.dineroParaSiguienteBonus = 0;
+      estado.dineroGastado = 0;
+      estado.dineroEnPanel = 0;
+      estado.ahorradoPorAlcancia = { a: 0, b: 0, c: 0 };
+      estado.trabajitosEnProceso = new Set();
+
+      // Limpiar el panel de dinero (todas las piezas anteriores)
+      const zona = document.getElementById('zona-monedas');
+      if (zona) zona.querySelectorAll('.moneda, .billete').forEach(p => p.remove());
+      estado.monedasDisponibles = 0;
+
+      // Construir destinos (alcancías + tienda según corresponda)
+      construirDestinos();
+      // Construir panel de trabajitos
+      construirPanelTrabajitos();
+      // Actualizar meta-banner
+      actualizarMetaBanner();
+      actualizarBarra();
+      actualizarMeta();
+      dibujarArbol();
+    }
+
+    // Pone los textos/iconos de la meta del nivel actual en el banner
+    function actualizarMetaBanner() {
+      const cfg = niveles[estado.nivel - 1];
+      const meta = cfg.meta || { icono: '🎯', objeto: 'tu meta', precio: cfg.valorObjetivo };
+      const ic = document.getElementById('meta-icono');
+      const ob = document.getElementById('meta-objeto');
+      const pr = document.getElementById('meta-precio');
+      const banner = document.getElementById('meta-banner');
+      if (ic) ic.textContent = meta.icono;
+      if (ob) ob.textContent = meta.objeto;
+      if (pr) pr.textContent = '$' + cfg.valorObjetivo;
+      if (banner) banner.classList.remove('completada');
+    }
+
+    // =====================================================================
+    // TARJETA FINAL DE PUNTUACIÓN
+    // =====================================================================
+    function prepararTarjetaFinal() {
+      // Avatar y nombre
+      document.getElementById('tarjeta-avatar').textContent = estado.avatar || '🦊';
+      document.getElementById('tarjeta-nombre').textContent = estado.nombreJugador || 'Jugador';
+
+      // Puntuación total
+      const puntos = estado.puntos;
+      document.getElementById('rango-puntos-num').textContent = puntos.toLocaleString('es');
+
+      // Rango según puntos
+      const rango = calcularRango(puntos);
+      document.getElementById('rango-icono').textContent = rango.icono;
+      document.getElementById('rango-nombre').textContent = rango.nombre;
+
+      // Estrellas por nivel
+      renderEstrellasNiveles();
+
+      // Estadísticas
+      document.getElementById('stat-trabajitos').textContent = estado.trabajitosCompletados || 0;
+      document.getElementById('stat-dinero').textContent = '$' + (estado.dineroAhorrado || 0);
+      document.getElementById('stat-bonus').textContent = estado.bonusRecibidos || 0;
+      document.getElementById('stat-preguntas').textContent =
+        (estado.preguntasAcertadas || 0) + '/' + niveles.length;
+
+      // Mensaje personalizado según rango
+      document.getElementById('tarjeta-mensaje').textContent = rango.mensaje;
+
+      // Tocar fanfarria de victoria
+      tocarFanfarria(rango.tier);
+    }
+
+    // Calcula rango/medalla según los puntos totales acumulados.
+    // Tiers: 0=Aprendiz, 1=Ahorrador, 2=Experto, 3=Maestro
+    // Los puntos se ganan así: +$ por cada $ ahorrado, +5 por bonus, +2 por trabajito,
+    // +10 por pregunta correcta. Un jugador que completa todo perfectamente
+    // ronda los 850-900 puntos; uno que se equivoca y abandona varias preguntas
+    // queda por debajo de 600.
+    function calcularRango(puntos) {
+      if (puntos >= 850) {
+        return {
+          tier: 3,
+          icono: '💎',
+          nombre: 'Maestro del Banco',
+          mensaje: `¡Eres una leyenda del ahorro, ${estado.nombreJugador}! 💎 Dominaste todos los conceptos a la perfección.`,
+        };
+      } else if (puntos >= 700) {
+        return {
+          tier: 2,
+          icono: '🥇',
+          nombre: 'Experto del Ahorro',
+          mensaje: `¡Increíble, ${estado.nombreJugador}! 🥇 Sabes mucho sobre el dinero y cómo crece.`,
+        };
+      } else if (puntos >= 550) {
+        return {
+          tier: 1,
+          icono: '🥈',
+          nombre: 'Ahorrador',
+          mensaje: `¡Muy bien, ${estado.nombreJugador}! 🥈 Aprendiste los secretos del ahorro.`,
+        };
+      } else {
+        return {
+          tier: 0,
+          icono: '🥉',
+          nombre: 'Aprendiz',
+          mensaje: `¡Buen trabajo, ${estado.nombreJugador}! 🥉 Cada vez sabes más sobre el dinero. ¡Sigue practicando!`,
+        };
+      }
+    }
+
+    // Genera la grilla compacta de estrellas por nivel (1-3 cada uno)
+    function renderEstrellasNiveles() {
+      const cont = document.getElementById('estrellas-niveles');
+      cont.innerHTML = '';
+      let totalEstrellas = 0;
+      const maxTotal = niveles.length * 3;
+      for (let i = 1; i <= niveles.length; i++) {
+        const e = estado.estrellasPorNivel[i] || 0;
+        totalEstrellas += e;
+        const div = document.createElement('div');
+        div.className = 'estrella-nivel';
+        const estrellasHTML = [1,2,3].map(n => {
+          return `<span class="${n <= e ? '' : 'vacia'}">⭐</span>`;
+        }).join('');
+        div.innerHTML = `
+          <div class="estrella-nivel-num">N${i}</div>
+          <div class="estrella-nivel-estrellas">${estrellasHTML}</div>`;
+        cont.appendChild(div);
+      }
+      document.getElementById('estrellas-total').textContent =
+        `⭐ ${totalEstrellas} / ${maxTotal} estrellas totales`;
+    }
+
+    // Fanfarria de victoria según el tier
+    function tocarFanfarria(tier) {
+      // Notas en mayor brillante
+      const secuencias = {
+        0: [523, 659, 784],                              // Aprendiz: 3 notas
+        1: [523, 659, 784, 1047],                        // Ahorrador: 4 notas
+        2: [523, 659, 784, 1047, 1319],                  // Experto: 5 notas
+        3: [523, 659, 784, 1047, 1319, 1568, 1976],      // Maestro: gran fanfarria
+      };
+      const sec = secuencias[tier] || secuencias[0];
+      sec.forEach((f, i) => setTimeout(() => tocarTono(f, 0.22, 'triangle', 0.13), i * 130));
+    }
+
+    function reiniciarTodo() {
+      cerrarModal('modal-final');
+      cerrarModal('modal-fin-nivel');
+      cerrarModal('modal-intro-nivel');
+      cerrarModal('modal-concepto');
+      cerrarModal('modal-pregunta');
+      estado.nivel = 1;
+      estado.puntos = 0;
+      estado.dineroAhorrado = 0;
+      estado.dineroMetidoNivel = 0;
+      estado.dineroParaSiguienteBonus = 0;
+      estado.dineroGastado = 0;
+      estado.dineroEnPanel = 0;
+      estado.bonusRecibidos = 0;
+      estado.ahorradoPorAlcancia = { a: 0, b: 0, c: 0 };
+      estado.trabajitosCompletados = 0;
+      estado.trabajitosEnProceso = new Set();
+      estado.preguntasAcertadas = 0;
+      estado.preguntasFalladas = 0;
+      estado.avatar = '';
+      estado.nombreJugador = '';
+      logros.forEach(l => l.desbloqueado = false);
+      document.getElementById('puntos').textContent = '0';
+      document.getElementById('nivel-actual').textContent = '1';
+      document.getElementById('mision-texto').textContent = niveles[0].mision;
+      document.getElementById('hud-jugador').style.display = 'none';
+      // Limpiar formulario de selección
+      document.querySelectorAll('.avatar-opcion').forEach(e => e.classList.remove('elegido'));
+      document.getElementById('input-nombre-gamer').value = '';
+      document.getElementById('btn-empezar').disabled = true;
+      renderSugerenciasNombre();
+      renderListaLogros();
+      prepararNivel();
+      abrirModal('modal-inicio');
+    }
+
+    function mostrarToastLogro(logro) {
+      const t = document.createElement('div');
+      t.className = 'toast-logro';
+      t.innerHTML = `
+        <div class="toast-icono">${logro.icono}</div>
+        <div>
+          <div class="toast-titulo">¡Logro desbloqueado!</div>
+          <div class="toast-nombre">${logro.nombre}</div>
+        </div>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.classList.add('visible'), 50);
+      setTimeout(() => t.classList.remove('visible'), 3300);
+      setTimeout(() => t.remove(), 3800);
+    }
+
+    // ======== SONIDO ========
+    // En iOS y Android el AudioContext debe crearse/reanudarse DENTRO de
+    // un gesto del usuario. Nos enganchamos al primer touch/click/pointerdown
+    // que ocurra en la página para inicializarlo siempre.
+    let audioCtx = null;
+    let audioDesbloqueado = false;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        catch (e) { return null; }
+      }
+      return audioCtx;
+    }
+
+    function desbloquearAudio() {
+      if (audioDesbloqueado) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      // En iOS, hay que reanudar el contexto y reproducir un buffer mudo
+      // para que cuente como "primera reproducción tras gesto".
+      const resume = () => {
+        if (ctx.state === 'suspended') ctx.resume();
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (e) {}
+      };
+      resume();
+      audioDesbloqueado = true;
+    }
+
+    // Enganche universal al primer gesto en cualquier parte de la página.
+    ['touchstart','touchend','pointerdown','mousedown','click','keydown'].forEach(evt => {
+      window.addEventListener(evt, desbloquearAudio, { once: false, passive: true, capture: true });
+    });
+    // Si la pestaña queda en background y vuelve, reanudamos.
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    });
+
+    function tocarTono(freq, duracion = 0.15, tipo = 'sine', volumen = 0.1) {
+      if (!estado.sonido) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      // Si por alguna razón sigue suspendido, intentamos reanudarlo
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = tipo;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volumen, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duracion);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duracion);
+      } catch (e) {}
+    }
+    function sonidoMoneda() { tocarTono(880, 0.08); setTimeout(() => tocarTono(1320, 0.12), 60); }
+    function sonidoBonus()  { [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tocarTono(f, 0.16, 'triangle', 0.13), i * 90)); }
+    function sonidoLogro()  { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tocarTono(f, 0.12), i * 80)); }
+    function sonidoGasto()  { tocarTono(330, 0.1, 'square'); setTimeout(() => tocarTono(220, 0.18, 'square'), 80); }
+    function sonidoError()  { tocarTono(294, 0.15, 'triangle'); setTimeout(() => tocarTono(247, 0.20, 'triangle'), 120); }
+    function sonidoTrabajando()   { tocarTono(440, 0.06, 'triangle', 0.06); }
+    function sonidoTrabajitoFin() { [659, 784, 988].forEach((f, i) => setTimeout(() => tocarTono(f, 0.13, 'triangle', 0.11), i * 70)); }
+
+    function alternarSonido() {
+      estado.sonido = !estado.sonido;
+      document.getElementById('btn-sonido').textContent = estado.sonido ? '🔊' : '🔇';
+      if (estado.sonido) {
+        desbloquearAudio();
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        // Pequeño "ding" de confirmación para que se sepa que está activo
+        setTimeout(() => tocarTono(880, 0.12), 50);
+      }
+    }
+
+    function abrirModal(id)  { document.getElementById(id).classList.add('visible'); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove('visible'); }
+
+    // =====================================================================
+    // PANTALLA INICIAL — Selección de avatar y nombre
+    // =====================================================================
+    function renderGridAvatares() {
+      const cont = document.getElementById('grid-avatares');
+      cont.innerHTML = '';
+      avatares.forEach(av => {
+        const div = document.createElement('div');
+        div.className = 'avatar-opcion';
+        div.textContent = av;
+        div.onclick = () => elegirAvatar(av, div);
+        cont.appendChild(div);
+      });
+    }
+    function elegirAvatar(av, elem) {
+      estado.avatar = av;
+      document.querySelectorAll('.avatar-opcion').forEach(e => e.classList.remove('elegido'));
+      elem.classList.add('elegido');
+      tocarTono(880, 0.1);
+      revisarFormularioInicio();
+    }
+    function renderSugerenciasNombre() {
+      const cont = document.getElementById('sugerencias-nombre');
+      cont.innerHTML = '';
+      // Mostramos 6 sugerencias al azar
+      const elegidas = [...sugerenciasNombre].sort(() => Math.random() - 0.5).slice(0, 6);
+      elegidas.forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'sugerencia-chip';
+        b.textContent = n;
+        b.onclick = () => {
+          document.getElementById('input-nombre-gamer').value = n;
+          estado.nombreJugador = n;
+          tocarTono(740, 0.08);
+          revisarFormularioInicio();
+        };
+        cont.appendChild(b);
+      });
+    }
+    function revisarFormularioInicio() {
+      const nombre = document.getElementById('input-nombre-gamer').value.trim();
+      estado.nombreJugador = nombre;
+      const btn = document.getElementById('btn-empezar');
+      btn.disabled = !(estado.avatar && nombre.length >= 2);
+    }
+
+    // Disparada al tocar "Empezar". Inicializa audio y arranca el primer concepto.
+    function iniciarJuego() {
+      const nombre = document.getElementById('input-nombre-gamer').value.trim();
+      if (!estado.avatar || nombre.length < 2) return;
+      estado.nombreJugador = nombre;
+
+      // Mostrar el chip del jugador en el HUD
+      const hudJ = document.getElementById('hud-jugador');
+      hudJ.style.display = 'inline-flex';
+      document.getElementById('hud-avatar').textContent = estado.avatar;
+      document.getElementById('hud-nombre').textContent = estado.nombreJugador;
+
+      // Inicializar audio dentro del gesto
+      desbloquearAudio();
+      const ctx = getAudioCtx();
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      setTimeout(() => {
+        [523, 659, 784].forEach((f, i) => setTimeout(() => tocarTono(f, 0.18, 'triangle', 0.12), i * 110));
+      }, 100);
+
+      cerrarModal('modal-inicio');
+
+      // Mostrar concepto del nivel 1
+      mostrarConcepto(niveles[0]);
+    }
+
+    // =====================================================================
+    // MODAL DE CONCEPTO — se muestra antes de empezar / cambiar de nivel
+    // =====================================================================
+    function mostrarConcepto(nivelCfg) {
+      if (!nivelCfg.concepto) {
+        // Sin concepto: pasamos directo a la intro o al juego
+        if (nivelCfg.intro) mostrarIntroNivel(nivelCfg);
+        return;
+      }
+      const c = nivelCfg.concepto;
+      document.getElementById('concepto-icono').textContent = c.icono;
+      document.getElementById('concepto-tituloh2').textContent =
+        nivelCfg.id === 1 ? '¡Hola, ' + estado.nombreJugador + '! 👋' : '¿Sabías que…?';
+      document.getElementById('concepto-titulo').textContent = c.titulo;
+      document.getElementById('concepto-texto').textContent = c.texto;
+      document.getElementById('concepto-ejemplo').innerHTML = c.ejemplo;
+      abrirModal('modal-concepto');
+    }
+
+    function cerrarConcepto() {
+      cerrarModal('modal-concepto');
+      // Después del concepto, si el nivel tiene "intro" extra (recordatorio mecánico) la mostramos
+      const cfg = niveles[estado.nivel - 1];
+      if (cfg.intro) mostrarIntroNivel(cfg);
+    }
+
+    function mostrarIntroNivel(cfg) {
+      document.getElementById('intro-nivel-titulo').textContent = `Nivel ${estado.nivel}: ${cfg.intro.titulo}`;
+      document.getElementById('intro-nivel-destacado').textContent = cfg.intro.destacado;
+      document.getElementById('intro-nivel-texto').textContent = cfg.intro.texto;
+      abrirModal('modal-intro-nivel');
+    }
+
+    // =====================================================================
+    // MODAL DE PREGUNTA — después de cada nivel (comprobación de comprensión)
+    // =====================================================================
+    let preguntaRespondida = false;
+
+    function mostrarPregunta(nivelCfg, onContinuar) {
+      if (!nivelCfg.pregunta) { onContinuar(); return; }
+      const p = nivelCfg.pregunta;
+      preguntaRespondida = false;
+      document.getElementById('pregunta-texto').textContent = p.texto;
+      const cont = document.getElementById('opciones-pregunta');
+      cont.innerHTML = '';
+      const letras = ['A','B','C','D'];
+      p.opciones.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'opcion-pregunta';
+        b.innerHTML = `<span class="letra">${letras[idx]}</span><span>${opt}</span>`;
+        b.onclick = () => responderPregunta(idx, p, onContinuar);
+        cont.appendChild(b);
+      });
+      const exp = document.getElementById('explicacion-pregunta');
+      exp.classList.remove('visible');
+      exp.innerHTML = '';
+      document.getElementById('btn-pregunta-siguiente').style.display = 'none';
+      abrirModal('modal-pregunta');
+    }
+
+    function responderPregunta(idx, pregunta, onContinuar) {
+      if (preguntaRespondida) return;
+      preguntaRespondida = true;
+      const opciones = document.querySelectorAll('#opciones-pregunta .opcion-pregunta');
+      opciones.forEach((o, i) => {
+        o.classList.add('deshabilitada');
+        if (i === pregunta.correcta) o.classList.add('correcta');
+        else if (i === idx) o.classList.add('incorrecta');
+      });
+
+      const acertada = (idx === pregunta.correcta);
+      const exp = document.getElementById('explicacion-pregunta');
+      if (acertada) {
+        estado.preguntasAcertadas++;
+        sumarPuntos(10);
+        sonidoBonus();
+        exp.innerHTML = `🎉 <strong>¡Correcto, ${estado.nombreJugador}!</strong> +10 puntos. ${pregunta.explicacion}`;
+        // Logros
+        if (estado.preguntasAcertadas >= 3) desbloquear('sabio');
+        // Si acierta todas las preguntas al final
+        if (estado.nivel === niveles.length && estado.preguntasFalladas === 0) {
+          desbloquear('graduado');
+        }
+      } else {
+        estado.preguntasFalladas++;
+        sonidoError();
+        exp.innerHTML = `🤗 <strong>¡Casi!</strong> ${pregunta.explicacion}`;
+      }
+      exp.classList.add('visible');
+      const btn = document.getElementById('btn-pregunta-siguiente');
+      btn.style.display = 'inline-block';
+      btn.onclick = () => {
+        cerrarModal('modal-pregunta');
+        if (typeof onContinuar === 'function') onContinuar();
+      };
+    }
+
+    function continuarTrasPregunta() { /* placeholder por compatibilidad */ }
+
+    // INICIALIZACIÓN
+    function inicializarPantallaSeleccion() {
+      renderGridAvatares();
+      renderSugerenciasNombre();
+      const inp = document.getElementById('input-nombre-gamer');
+      if (inp) inp.addEventListener('input', revisarFormularioInicio);
+      revisarFormularioInicio();
+    }
+
+    window.addEventListener('load', () => {
+      prepararNivel();
+      inicializarPantallaSeleccion();
+    });
+    setTimeout(() => {
+      if (estado.monedasDisponibles === 0) prepararNivel();
+      // Si el DOM ya está pero las opciones aún no se han pintado
+      if (document.getElementById('grid-avatares') &&
+          document.getElementById('grid-avatares').children.length === 0) {
+        inicializarPantallaSeleccion();
+      }
+    }, 150);
+
+    let resizeTimer;
+    function reorganizarMonedas() {
+      // Solo reposiciona las piezas existentes (sin crear nuevas) para que
+      // queden dentro de los límites del panel después de un resize/rotación.
+      const zona = zonaMonedas.getBoundingClientRect();
+      const W = zona.width || 300;
+      const H = zona.height || 400;
+      zonaMonedas.querySelectorAll('.moneda, .billete').forEach(p => {
+        const pw = p.offsetWidth, ph = p.offsetHeight;
+        let x = parseFloat(p.style.left) || 0;
+        let y = parseFloat(p.style.top)  || 0;
+        x = Math.max(4, Math.min(x, W - pw - 4));
+        y = Math.max(4, Math.min(y, H - ph - 4));
+        p.style.left = x + 'px';
+        p.style.top  = y + 'px';
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(reorganizarMonedas, 250);
+    });
+    window.addEventListener('orientationchange', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(reorganizarMonedas, 350);
+    });
+
+    // Evitar gestos del navegador que rompen el juego en móvil:
+    // double-tap zoom, gesture zoom, scroll-pull-to-refresh, etc.
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('gesturechange', e => e.preventDefault());
+    document.addEventListener('gestureend', e => e.preventDefault());
+    let ultimoTap = 0;
+    document.addEventListener('touchend', e => {
+      const ahora = Date.now();
+      if (ahora - ultimoTap < 320) e.preventDefault();
+      ultimoTap = ahora;
+    }, { passive: false });
+  </script>
+</body>
+</html>
